@@ -25,10 +25,11 @@ as a ready-to-install zip. Everything happens in the browser: there is no server
   https://www.dafont.com/cutepixel.font
 - Daydream (headings, numbers) is not included: free for personal use only.
   https://www.dafont.com/daydream-3.font  Put `Daydream.ttf` in `hoboHUD/resource/fonts/` after
-  unzipping, or upload it on the page. Until then the preview draws headings with
-  [Tiny5](https://github.com/Gissio/font_tiny5) (SIL Open Font License, `fonts/TINY5_LICENSE.txt`)
-  stretched to Daydream's measured letter sizes (`fonts/daydream-metrics.json`: widths and heights
-  only, no letter shapes).
+  unzipping, or upload it on the page. Until then the preview draws headings with letter shapes
+  from [Tiny5](https://github.com/Gissio/font_tiny5) (SIL Open Font License,
+  `fonts/TINY5_LICENSE.txt`; outlines in `fonts/standin-glyphs.json`), each stretched to
+  Daydream's measured letter size (`fonts/daydream-metrics.json`: widths and heights only, no
+  letter shapes). They're drawn as shapes rather than as a font, so they look the same everywhere.
 
 ## Installing the HUD
 Unzip into `Team Fortress 2/tf/custom/` so you get `tf/custom/hoboHUD/`.

@@ -35,9 +35,12 @@ export class Preview {
     this.menuBg = {};
     for (const t of ['day', 'night']) { const im = new Image(); im.src = `img/menu_${t}.jpg`; this.menuBg[t] = im; }
     // fonts: Cute Pixel (body), Tiny5 drawn at Daydream's measured sizes (headings)
-    const faces = [new FontFace('hobo-cutepixel', 'url(fonts/CutePixel.ttf)'), new FontFace('hobo-standin', 'url(fonts/Tiny5.ttf)')];
-    await Promise.all(faces.map(f => f.load().then(ff => document.fonts.add(ff)).catch(() => {})));
+    const cute = new FontFace('hobo-cutepixel', 'url(fonts/CutePixel.ttf)');
+    await cute.load().then(ff => document.fonts.add(ff)).catch(() => {});
     this.dd = await (await fetch('fonts/daydream-metrics.json')).json();
+    // stand-in letters drawn as shapes (Tiny5 outlines), not as a font: the same on every system
+    const sg = await (await fetch('fonts/standin-glyphs.json')).json();
+    this.standin = Object.fromEntries(Object.entries(sg.glyphs).map(([ch, gl]) => [ch, { a: gl.a, path: gl.d ? new Path2D(gl.d) : null }]));
     await Promise.all(NEEDED.map(async n => { this.raw[n] = await this.fetchBytes(TEX + n + '.vtf'); }));
     await bgReady;
     this.bg = bg.naturalWidth ? bg : null;
@@ -152,16 +155,13 @@ export class Preview {
     const tall = this.tallOf(name);
     const up = this.state.fonts[role];
     if (role === 'head' && !up) {
-      // Daydream isn't on the site: Tiny5 stretched to Daydream's letter sizes (from its metrics)
-      const d = this.dd, cell = d.winAscent + d.winDescent;
+      // Daydream isn't on the site: each letter is a Tiny5 outline stretched to Daydream's measured
+      // letter box (advance width; glyphs reach 384 below to 768 above the baseline)
+      const d = this.dd, cell = d.winAscent + d.winDescent, k = tall / cell;
       const text = s.toUpperCase();
-      const size = tall * 1152 / cell * 1024 / 640;            // Tiny5 caps (640/1024 em) = Daydream glyphs (1152)
-      g.font = `${size.toFixed(2)}px hobo-standin, ${FALLBACK}`;
       let adv = 0;
       for (const ch of s) adv += d.advances[ch] ?? d.advances[ch.toUpperCase()] ?? 1152;
-      const width = adv * tall / cell;
-      const drawn = g.measureText(text).width || 1;
-      return { text, font: g.font, base: tall * (d.winAscent + 384) / cell, width, sx: width / drawn, tall };
+      return { standin: true, text, chars: [...s], width: adv * k, k, base: tall * d.winAscent / cell, tall };
     }
     const m = up ? { family: `hobo-${role}`, ...up.metrics } : role === 'body' ? CUTE : { family: 'sans-serif', upem: 1, asc: 0.8, desc: 0.2 };
     const cell = m.asc + m.desc;
@@ -175,6 +175,7 @@ export class Preview {
     const L = this.layout(g, s, role, name);
     const tx = align === 'center' ? x + (w - L.width) / 2 : align === 'right' ? x + w - L.width : x;
     const ty = y + (h - L.tall) / 2 + L.base;
+    if (L.standin) { this.drawStandin(g, L, tx, ty, colour); return; }
     g.save();
     g.font = L.font;
     g.fillStyle = colour;
@@ -185,6 +186,29 @@ export class Preview {
     g.fillText(L.text, 0, 0);
     g.restore();
   }
+  drawStandin(g, L, x, y, colour) {
+    const d = this.dd;
+    g.save();
+    g.fillStyle = colour;
+    let pen = x;
+    for (const ch of L.chars) {
+      const up = ch.toUpperCase();
+      const adv = d.advances[ch] ?? d.advances[up] ?? 1152;
+      const gl = this.standin[up] || this.standin[ch];
+      if (gl && gl.path) {
+        // Tiny5 ink spans x -48.. and y -48..688; map it onto Daydream's box
+        const sx = adv / gl.a * L.k, sy = 1152 / 736 * L.k;
+        g.save();
+        g.translate(pen + 48 * sx, y + 384 * L.k - 48 * sy);
+        g.scale(sx, -sy);
+        g.fill(gl.path);
+        g.restore();
+      }
+      pen += adv * L.k;
+    }
+    g.restore();
+  }
+
   img(g, n, x, y, w, h) { const t = this.tex[n]; if (t) g.drawImage(t, x, y, w, h); }
   nine(g, n, x, y, w, h, src = 8, dst = 3) {
     const t = this.tex[n]; if (!t) return;

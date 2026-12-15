@@ -35,6 +35,31 @@ export const FONTS = [
     def: 'Cute Pixel', scheme: 'CutePixel', file: 'CutePixel.ttf', url: 'https://www.dafont.com/cutepixel.font' },
 ];
 
+// see-through backgrounds: textures get their fill and outline scaled separately (vtf.js); the
+// others are colours in .res files whose alpha is scaled (patch.js)
+export const BACKGROUNDS = [
+  { id: 'health', label: 'Health box', tex: ['hud_box', 'hud_box_blu'], outline: true },
+  { id: 'ammo', label: 'Ammo box', tex: ['hud_box_ammo', 'hud_box_ammo_blu'], outline: true },
+  { id: 'timer', label: 'Timer box', tex: ['teamstatus_timer'], outline: true, hint: 'KOTH timers too' },
+  { id: 'teams', label: 'Team boxes', tex: ['teamstatus_red', 'teamstatus_blu'], outline: true },
+  { id: 'popups', label: 'Pop-up panels', tex: ['panel_red', 'panel_blu', 'panel_neutral'], outline: true,
+    outlineKeys: ['accent', 'blu'], outlineLabel: 'Frame', hint: 'Target name, Healer, killer box' },
+  { id: 'killfeed', label: 'Killfeed rows', res: [['scripts/hudlayout.res', 'BaseBackgroundColor']] },
+  { id: 'killfeedLocal', label: 'Your killfeed row', res: [['scripts/hudlayout.res', 'LocalBackgroundColor']],
+    hint: 'Your names are dark on this row: keep some background' },
+  { id: 'chat', label: 'Chat background', res: [['resource/ui/basechat.res', 'bgcolor_override']], hint: 'While typing. Not shown in the preview' },
+  { id: 'voice', label: 'Voice menus', res: [['resource/clientscheme.res', 'MenuBoxBg']], hint: 'Not shown in the preview' },
+];
+export const texToBg = Object.fromEntries(BACKGROUNDS.flatMap(b => (b.tex || []).map(t => [t, b.id])));
+
+// opacity for one texture (by file name), for recolourVtf
+export function texOpacity(name, backgrounds) {
+  const id = texToBg[name];
+  if (!id) return null;
+  const b = BACKGROUNDS.find(x => x.id === id), v = (backgrounds && backgrounds[id]) || {};
+  return { fill: (v.fill ?? 100) / 100, outline: (v.outline ?? 100) / 100, outlineKeys: b.outlineKeys };
+}
+
 export function defaults() {
   return {
     format: 'regular',
@@ -42,6 +67,7 @@ export function defaults() {
     sizes: Object.fromEntries(SIZES.map(s => [s.id, 100])),
     positions: {},
     mode: 'normal',
+    backgrounds: {},          // id -> { fill: 0..100, outline: 0..100 }; missing = 100
   };
 }
 

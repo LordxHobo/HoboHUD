@@ -1,11 +1,11 @@
-import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, defaults, hex2rgb } from './settings.js?v=fa51f14d7c';
-import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge } from './patch.js?v=fa51f14d7c';
-import { recolourVtf } from './vtf.js?v=fa51f14d7c';
-import { fontFamily, fontMetrics } from './fontname.js?v=fa51f14d7c';
-import { Preview } from './preview.js?v=fa51f14d7c';
-import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=fa51f14d7c';
-import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=fa51f14d7c';
-import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=fa51f14d7c';
+import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=cab2a57531';
+import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=cab2a57531';
+import { recolourVtf } from './vtf.js?v=cab2a57531';
+import { fontFamily, fontMetrics } from './fontname.js?v=cab2a57531';
+import { Preview } from './preview.js?v=cab2a57531';
+import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=cab2a57531';
+import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=cab2a57531';
+import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=cab2a57531';
 
 const HUD = 'hud/hoboHUD/';
 const STORE = 'hobohud-customizer-v1';
@@ -25,7 +25,7 @@ function load() {
     const s = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (s) return { format: s.format || d.format, colours: { ...d.colours, ...s.colours }, sizes: { ...d.sizes, ...s.sizes },
                     positions: s.positions || {}, mode: s.mode || 'normal', options: s.options || {},
-                    videos: s.videos !== false };
+                    videos: s.videos !== false, backgrounds: s.backgrounds || {} };
   } catch { /* storage unavailable */ }
   return d;
 }
@@ -36,8 +36,8 @@ function save() {
 }
 // everything the page remembers / shares (not uploaded fonts)
 function shareable() {
-  const { format, colours, sizes, positions, mode, options, videos } = state;
-  return { format, colours, sizes, positions, mode, options, videos: videos !== false };
+  const { format, colours, sizes, positions, mode, options, videos, backgrounds } = state;
+  return { format, colours, sizes, positions, mode, options, videos: videos !== false, backgrounds: backgrounds || {} };
 }
 const ui = { selected: null, showBlocks: false, view: 'hud', hp: 'normal', menuCtx: 'menu' };
 
@@ -61,7 +61,7 @@ function redraw() {
                    selected: ui.selected, showBlocks: ui.showBlocks,
                    view: ui.view, hp: ui.hp, optOn, menuBg: optOn('menu_bg'),
                    menuCtx: ui.menuCtx, menuLayout: layoutOf(optOn('menu_bg')), menuBlocks: currentBlocks(),
-                   fonts: { head: fonts.head, body: fonts.body } });
+                   fonts: { head: fonts.head, body: fonts.body }, backgrounds: state.backgrounds || {} });
   });
 }
 function changed() { save(); redraw(); }
@@ -203,6 +203,29 @@ function buildFonts() {
   p.innerHTML = `Without an uploaded heading font, put <code>Daydream.ttf</code> in
     <code>hoboHUD/resource/fonts/</code> after unzipping, or TF2 shows its own font for headings.`;
   box.appendChild(p);
+}
+
+// ------------------------------------------------------------------ see-through backgrounds
+function buildBackgrounds() {
+  const box = $('#backgrounds'); box.innerHTML = '';
+  state.backgrounds = state.backgrounds || {};
+  for (const b of BACKGROUNDS) {
+    const v = state.backgrounds[b.id] || {};
+    const row = document.createElement('div'); row.className = 'bg-row';
+    const slider = (key, label) => `
+      <div class="head"><label for="bg-${b.id}-${key}">${label}</label><span>${v[key] ?? 100}%</span></div>
+      <input type="range" id="bg-${b.id}-${key}" data-k="${key}" min="0" max="100" step="5" value="${v[key] ?? 100}">`;
+    row.innerHTML = `<div class="bg-title">${b.label}${b.hint ? `<span class="hint">${b.hint}</span>` : ''}</div>` +
+      slider('fill', b.outline ? 'Background' : 'Opacity') + (b.outline ? slider('outline', b.outlineLabel || 'Outline') : '');
+    row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
+      const cur = { fill: 100, outline: 100, ...state.backgrounds[b.id] };
+      cur[inp.dataset.k] = +inp.value;
+      inp.previousElementSibling.querySelector('span').textContent = `${inp.value}%`;
+      if (cur.fill === 100 && cur.outline === 100) delete state.backgrounds[b.id]; else state.backgrounds[b.id] = cur;
+      changed();
+    }));
+    box.appendChild(row);
+  }
 }
 
 // ------------------------------------------------------------------ HUD options
@@ -351,7 +374,8 @@ const dec = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').
 function applyShared(o) {
   const d = defaults();
   state = { format: o.format || d.format, colours: { ...d.colours, ...o.colours }, sizes: { ...d.sizes, ...o.sizes },
-            positions: o.positions || {}, mode: o.mode || 'normal', options: o.options || {}, videos: o.videos !== false };
+            positions: o.positions || {}, mode: o.mode || 'normal', options: o.options || {}, videos: o.videos !== false,
+            backgrounds: o.backgrounds || {} };
   save();
 }
 function loadSharedLink() {
@@ -391,7 +415,7 @@ function rebuildAll() {
   setSeg('#formatSeg', 'format', state.format);
   setSeg('#modeSeg', 'mode', state.mode || 'normal');
   $('#videos').checked = state.videos !== false;
-  buildColours(); buildSizes(); buildPositions(); buildOptions(); redraw();
+  buildColours(); buildSizes(); buildPositions(); buildOptions(); buildBackgrounds(); redraw();
 }
 
 // ------------------------------------------------------------------ the zip
@@ -413,6 +437,7 @@ function patchText(path, text) {
   }
   if (state.format === '4k' && /resource\/ui\/econ\/backpackpanel\.res$/i.test(path)) text = backpack4k(text);
   text = lowHealthAndCharge(path, text, c);
+  text = backgroundAlpha(path, text, state.backgrounds);
   text = applyPositions(path, text, state);
   text = insertBases(path, text, zipOptions.bases);
   return text;
@@ -474,7 +499,8 @@ async function download() {
           const { text, utf16 } = decodeText(data);
           data = encodeText(patchText(path, text), utf16);
         } else if (manifest.textures[path]) {
-          data = recolourVtf(data, manifest.textures[path], state.colours);
+          data = recolourVtf(data, manifest.textures[path], state.colours,
+                             texOpacity(path.split('/').pop().replace(/\.vtf$/i, ''), state.backgrounds));
         }
         root.file(path, data, size > 4e6 ? { compression: 'STORE' } : { compression: 'DEFLATE', compressionOptions: { level: 6 } });
         done += size;
@@ -504,7 +530,7 @@ async function download() {
 
 // ------------------------------------------------------------------ start
 async function start() {
-  manifest = await (await fetch('hud/manifest.json?v=fa51f14d7c')).json();
+  manifest = await (await fetch('hud/manifest.json?v=cab2a57531')).json();
   loadSharedLink();
   setMenuDefaults(manifest);
   registerParts(MENU_PARTS);
@@ -525,7 +551,8 @@ async function start() {
   setSeg('#formatSeg', 'format', state.format);
 
   await restoreFonts();
-  buildColours(); buildSizes(); buildFonts(); buildPositions(); buildOptions();
+  buildColours(); buildSizes(); buildFonts(); buildPositions(); buildOptions(); buildBackgrounds();
+  $('#resetBackgrounds').addEventListener('click', () => { state.backgrounds = {}; buildBackgrounds(); changed(); });
   $('#resetColours').addEventListener('click', () => { state.colours = defaults().colours; buildColours(); changed(); });
   $('#resetSizes').addEventListener('click', () => { state.sizes = defaults().sizes; buildSizes(); changed(); });
   $('#download').addEventListener('click', download);

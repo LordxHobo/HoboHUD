@@ -1,13 +1,13 @@
 // Live preview of the in-game HUD, drawn in TF2's units: 480 tall, width by screen shape.
 // Positions come from hoboHUD's .res files (hudlayout.res and the element files).
 
-import { recolourVtf, vtfToCanvas } from './vtf.js?v=fa51f14d7c';
-import { hex2rgb, mix, rgb2hex } from './settings.js?v=fa51f14d7c';
-import { BLOCKS, blocksFor, rectOf } from './layout.js?v=fa51f14d7c';
+import { recolourVtf, vtfToCanvas } from './vtf.js?v=cab2a57531';
+import { hex2rgb, mix, rgb2hex, texOpacity } from './settings.js?v=cab2a57531';
+import { BLOCKS, blocksFor, rectOf } from './layout.js?v=cab2a57531';
 
 const TEX = 'materials/vgui/replay/thumbnails/hobohud/';
 const NEEDED = ['hud_box', 'hud_box_blu', 'teamstatus_timer', 'teamstatus_red', 'teamstatus_blu',
-                'panel_red', 'panel_blu', 'logo', 'icon_options', 'icon_advoptions', 'icon_contracker',
+                'panel_red', 'panel_blu', 'panel_neutral', 'hud_box_ammo', 'hud_box_ammo_blu', 'logo', 'icon_options', 'icon_advoptions', 'icon_contracker',
                 'findgame_box', 'icon_report', 'icon_vote', 'icon_mute', 'icon_coach'];
 const FALLBACK = 'sans-serif';
 // Cute Pixel (bundled): 1024 em, Windows ascent 768 / descent 256
@@ -31,15 +31,15 @@ export class Preview {
   async load() {
     const bg = new Image();
     const bgReady = new Promise(res => { bg.onload = res; bg.onerror = res; });
-    bg.src = 'img/preview_bg.jpg?v=fa51f14d7c';
+    bg.src = 'img/preview_bg.jpg?v=cab2a57531';
     this.menuBg = {};
-    for (const t of ['day', 'night']) { const im = new Image(); im.src = `img/menu_${t}.jpg?v=fa51f14d7c`; this.menuBg[t] = im; }
+    for (const t of ['day', 'night']) { const im = new Image(); im.src = `img/menu_${t}.jpg?v=cab2a57531`; this.menuBg[t] = im; }
     // fonts: Cute Pixel (body), Tiny5 drawn at Daydream's measured sizes (headings)
-    const cute = new FontFace('hobo-cutepixel', 'url(fonts/CutePixel.ttf?v=fa51f14d7c)');
+    const cute = new FontFace('hobo-cutepixel', 'url(fonts/CutePixel.ttf?v=cab2a57531)');
     await cute.load().then(ff => document.fonts.add(ff)).catch(() => {});
-    this.dd = await (await fetch('fonts/daydream-metrics.json?v=fa51f14d7c')).json();
+    this.dd = await (await fetch('fonts/daydream-metrics.json?v=cab2a57531')).json();
     // stand-in letters drawn as shapes (Tiny5 outlines), not as a font: the same on every system
-    const sg = await (await fetch('fonts/standin-glyphs.json?v=fa51f14d7c')).json();
+    const sg = await (await fetch('fonts/standin-glyphs.json?v=cab2a57531')).json();
     this.standin = Object.fromEntries(Object.entries(sg.glyphs).map(([ch, gl]) => [ch, { a: gl.a, path: gl.d ? new Path2D(gl.d) : null }]));
     await Promise.all(NEEDED.map(async n => { this.raw[n] = await this.fetchBytes(TEX + n + '.vtf'); }));
     await bgReady;
@@ -49,20 +49,20 @@ export class Preview {
   info(n) { return this.manifest.textures[TEX + n + '.vtf']; }
 
   // recolour the preview textures when a texture colour changed
-  refreshTextures(colours) {
-    const key = ['accent', 'red', 'blu', 'panel', 'outline', 'dim'].map(k => colours[k]).join();
+  refreshTextures(colours, backgrounds) {
+    const key = ['accent', 'red', 'blu', 'panel', 'outline', 'dim'].map(k => colours[k]).join() + JSON.stringify(backgrounds);
     if (key === this.texKey) return;
     this.texKey = key;
     for (const n of NEEDED) {
       const info = this.info(n);
-      this.tex[n] = vtfToCanvas(recolourVtf(this.raw[n], info, colours), info);
+      this.tex[n] = vtfToCanvas(recolourVtf(this.raw[n], info, colours, texOpacity(n, backgrounds)), info);
     }
   }
 
   // state: { colours, sizes, talls (font -> default tall), fonts: {head, body} family names or null }
   draw(state) {
     this.state = state;
-    this.refreshTextures(state.colours);
+    this.refreshTextures(state.colours, state.backgrounds || {});
     const H = 480, W = H * this.aspect;
     const cssW = this.canvas.clientWidth || 960;
     const scale = (cssW * (window.devicePixelRatio || 1)) / W;
@@ -275,7 +275,9 @@ export class Preview {
     for (const r of rows) {
       const wa = this.measure(g, r.a, 'body', 'HoboKill'), wb = this.measure(g, r.b, 'body', 'HoboKill'), icon = 18;
       const w = wa + wb + icon + 18, x = left ? R.x : R.x + R.w - w;
-      g.fillStyle = r.local ? this.rgba(this.col('outline'), 235 / 255) : this.rgba(this.col('panel'), 215 / 255);
+      const bgs = this.state.backgrounds || {};
+      const op = id => ((bgs[id] && bgs[id].fill) ?? 100) / 100;
+      g.fillStyle = r.local ? this.rgba(this.col('outline'), 235 / 255 * op('killfeedLocal')) : this.rgba(this.col('panel'), 215 / 255 * op('killfeed'));
       g.fillRect(x, y, w, 14);
       const nameCol = t => r.local ? this.col('panel') : rgb2hex(mix(hex2rgb(this.col(t)), [255, 255, 255], t === 'blu' ? 0.3 : 0.1));
       this.text(g, r.a, 'body', 'HoboKill', nameCol(r.at), x + 6, y, wa, 14, 'left');
@@ -331,7 +333,7 @@ export class Preview {
     const h = this.rects.health, a = this.rects.ammo;
     this.img(g, box, h.x, h.y, h.w, h.h);
     this.text(g, this.hpText(), 'head', 'HoboHuge', this.hpColour(), h.x, h.y, h.w, h.h);
-    this.img(g, box, a.x, a.y, a.w, a.h);
+    this.img(g, this.team === 'red' ? 'hud_box_ammo' : 'hud_box_ammo_blu', a.x, a.y, a.w, a.h);
     this.text(g, '6', 'head', 'HoboHuge', this.col('text'), a.x, a.y, 66, a.h);
     this.text(g, '32', 'head', 'HoboM', this.col('text'), a.x + 62, a.y + 20, 30, 18);
   }

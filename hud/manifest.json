@@ -1,9 +1,9 @@
 {
-"version": "v1.2.1",
+"version": "v1.2.2",
 "files": [
 [
 "CHANGELOG.md",
-50162
+50329
 ],
 [
 "README.md",
@@ -555,6 +555,22 @@
 ],
 [
 "materials/vgui/replay/thumbnails/hobohud/hud_box.vtf",
+131152
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/hud_box_ammo.vmt",
+180
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/hud_box_ammo.vtf",
+131152
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/hud_box_ammo_blu.vmt",
+184
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/hud_box_ammo_blu.vtf",
 131152
 ],
 [
@@ -1423,7 +1439,7 @@
 ],
 [
 "resource/ui/hudammoweapons.res",
-3275
+3285
 ],
 [
 "resource/ui/hudarenateammenu.res",
@@ -1987,6 +2003,18 @@
 "h": 128,
 "hsize": 80
 },
+"materials/vgui/replay/thumbnails/hobohud/hud_box_ammo.vtf": {
+"team": null,
+"w": 256,
+"h": 128,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/hud_box_ammo_blu.vtf": {
+"team": "blu",
+"w": 256,
+"h": 128,
+"hsize": 80
+},
 "materials/vgui/replay/thumbnails/hobohud/hud_box_blu.vtf": {
 "team": "blu",
 "w": 256,
@@ -2373,5 +2401,5 @@
 }
 }
 ],
-"build": "fa51f14d7c"
+"build": "cab2a57531"
 }

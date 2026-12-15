@@ -1,5 +1,8 @@
 # hoboHUD changelog
 
+## v1.2.2
+- The ammo box uses its own copy of the box picture, so the customizer site can change the health and ammo boxes separately (e.g. see-through backgrounds).
+
 ## v1.2.1
 - Main menu: every position (buttons, logo, footer icons, HUD Options, notifications, friends list, in-match buttons and icons, top bar chat button and party slots) now switches with the menu background, so the flat and day / night menus each have a complete layout of their own. The customizer site can change both.
 

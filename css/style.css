@@ -92,3 +92,10 @@ canvas.moving { cursor: grabbing; }
 .check.videos { margin: 0 0 4px; color: var(--text); }
 .seg button:disabled { opacity: .4; cursor: not-allowed; }
 [hidden] { display: none !important; }
+
+.bg-row { padding: 8px 0; border-top: 1px solid var(--line); }
+.bg-row:first-child { border-top: 0; }
+.bg-title { font-weight: 600; margin-bottom: 2px; }
+.bg-title .hint { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.bg-row .head { display: flex; justify-content: space-between; font-size: 13px; }
+.bg-row .head span { color: var(--muted); font-variant-numeric: tabular-nums; }

@@ -1,6 +1,6 @@
 // Text edits on hoboHUD's .res / .txt files.
 
-import { literalMap, SIZES, hex2rgb } from './settings.js?v=fa51f14d7c';
+import { literalMap, SIZES, hex2rgb, BACKGROUNDS } from './settings.js?v=cab2a57531';
 
 // ---- text in / out (TF2 files are UTF-8, a few stock copies are UTF-16 with a BOM)
 export function decodeText(buf) {
@@ -103,6 +103,20 @@ export function lowHealthAndCharge(path, text, colours) {
   if (/resource\/ui\/(hudmediccharge|huddemomancharge|hudbowcharge)\.res$/i.test(path) && colours.charge !== '#ffffff') {
     const rgb = hex2rgb(colours.charge).join(' ') + ' 255';
     text = text.replace(/("fgcolor_override"\s+")HoboWhite(")/g, `$1${rgb}$2`);
+  }
+  return text;
+}
+
+// see-through text backgrounds kept in .res files: scale the alpha of that colour
+export function backgroundAlpha(path, text, backgrounds) {
+  for (const b of BACKGROUNDS) {
+    const v = backgrounds && backgrounds[b.id];
+    if (!b.res || !v || v.fill === 100) continue;
+    for (const [file, key] of b.res) {
+      if (!path.toLowerCase().endsWith(file.toLowerCase())) continue;
+      const re = new RegExp(`("${key}"\\s+")(\\d+\\s+\\d+\\s+\\d+)\\s+(\\d+)(")`, 'g');
+      text = text.replace(re, (all, a, rgb, alpha, z) => `${a}${rgb} ${Math.round(+alpha * v.fill / 100)}${z}`);
+    }
   }
   return text;
 }

@@ -1,7 +1,7 @@
 // hoboHUD's textures are uncompressed BGRA8888 VTFs (one frame, no mipmaps), so recolouring is a
 // pass over the pixels with the header kept as it is.
 
-import { hex2rgb } from './settings.js?v=fa51f14d7c';
+import { hex2rgb } from './settings.js?v=cab2a57531';
 
 // hoboHUD's own colours, as drawn into its textures
 const SRC = {
@@ -25,8 +25,10 @@ function targets(colours, team) {
 // Each pixel is matched to the closest blend of two hoboHUD colours (an outline edge fading into
 // the box, the antialiased rim of a red button...) and rebuilt from the same blend of the new
 // colours. Pixels that are no such blend are left alone.
-function mapper(colours, team) {
+function mapper(colours, team, op) {
   const to = targets(colours, team);
+  const fillOp = op ? op.fill : 1, outOp = op ? op.outline : 1, scaleA = fillOp !== 1 || outOp !== 1;
+  const isOut = new Set(op && op.outlineKeys ? op.outlineKeys : ['outline']);
   const cache = new Map();
   return (r, g, b) => {
     const key = (r << 16) | (g << 8) | b;
@@ -43,13 +45,22 @@ function mapper(colours, team) {
       const e = er * er + eg * eg + eb * eb;
       if (e < best) {
         best = e;
-        const NA = to[ka], NB = to[kb];
+        let NA = to[ka], NB = to[kb], wa = t, wb = 1 - t, af = 1;
+        if (scaleA) {
+          // outline (cream) part and fill part fade separately; the colour is what's left of them
+          const oa = isOut.has(ka) ? outOp : fillOp, ob = isOut.has(kb) ? outOp : fillOp;
+          af = wa * oa + wb * ob;
+          if (af > 0) { wa = wa * oa / af; wb = wb * ob / af; }
+        }
         // keep the pixel's small difference from the ideal blend (soft edges, noise)
-        out = [NB[0] + t * (NA[0] - NB[0]) + er, NB[1] + t * (NA[1] - NB[1]) + eg, NB[2] + t * (NA[2] - NB[2]) + eb]
+        out = [NB[0] * wb + NA[0] * wa + er, NB[1] * wb + NA[1] * wa + eg, NB[2] * wb + NA[2] * wa + eb]
           .map(v => v < 0 ? 0 : v > 255 ? 255 : Math.round(v));
+        out[3] = af;
       }
     }
-    hit = out && (out[0] !== r || out[1] !== g || out[2] !== b) ? out : null;
+    // pixels that are no blend of hoboHUD's colours (ringing at a box's inner edge) fade with the fill
+    if (!out && scaleA) out = [r, g, b, fillOp];
+    hit = out && (out[0] !== r || out[1] !== g || out[2] !== b || out[3] !== 1) ? out : null;
     cache.set(key, hit);
     return hit;
   };
@@ -61,16 +72,18 @@ export function isDefault(colours) {
 }
 
 // new VTF bytes with the pixels recoloured
-export function recolourVtf(buf, info, colours) {
+// op: { fill, outline } opacity (0..1) for see-through backgrounds, or none
+export function recolourVtf(buf, info, colours, op) {
   const out = new Uint8Array(buf.byteLength);
   out.set(new Uint8Array(buf));
-  if (isDefault(colours)) return out;
-  const map = mapper(colours, info.team);
+  const opDefault = !op || (op.fill === 1 && op.outline === 1);
+  if (isDefault(colours) && opDefault) return out;
+  const map = mapper(colours, info.team, opDefault ? null : op);
   const end = info.hsize + info.w * info.h * 4;
   for (let i = info.hsize; i < end; i += 4) {
     if (out[i + 3] === 0) continue;
     const m = map(out[i + 2], out[i + 1], out[i]);      // BGRA
-    if (m) { out[i] = m[2]; out[i + 1] = m[1]; out[i + 2] = m[0]; }
+    if (m) { out[i] = m[2]; out[i + 1] = m[1]; out[i + 2] = m[0]; if (m[3] !== 1) out[i + 3] = Math.round(out[i + 3] * m[3]); }
   }
   return out;
 }

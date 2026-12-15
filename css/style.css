@@ -99,3 +99,8 @@ canvas.moving { cursor: grabbing; }
 .bg-title .hint { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
 .bg-row .head { display: flex; justify-content: space-between; font-size: 13px; }
 .bg-row .head span { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.related { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.related .link { padding: 0; font-size: 12.5px; }
+@keyframes flash { from { box-shadow: 0 0 0 2px #ffd34d; } to { box-shadow: 0 0 0 2px transparent; } }
+.flash { animation: flash 1.4s ease-out; border-radius: 6px; }

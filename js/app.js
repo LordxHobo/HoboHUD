@@ -1,11 +1,11 @@
-import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=cb20e60093';
-import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=cb20e60093';
-import { recolourVtf } from './vtf.js?v=cb20e60093';
-import { fontFamily, fontMetrics } from './fontname.js?v=cb20e60093';
-import { Preview } from './preview.js?v=cb20e60093';
-import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=cb20e60093';
-import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=cb20e60093';
-import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=cb20e60093';
+import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=b19d3566f4';
+import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=b19d3566f4';
+import { recolourVtf } from './vtf.js?v=b19d3566f4';
+import { fontFamily, fontMetrics } from './fontname.js?v=b19d3566f4';
+import { Preview } from './preview.js?v=b19d3566f4';
+import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=b19d3566f4';
+import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=b19d3566f4';
+import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=b19d3566f4';
 
 const HUD = 'hud/hoboHUD/';
 const STORE = 'hobohud-customizer-v1';
@@ -101,7 +101,7 @@ function buildSizes() {
   const box = $('#sizes'); box.innerHTML = '';
   for (const s of SIZES) {
     const base = talls[s.fonts[0]];
-    const row = document.createElement('div'); row.className = 'size-row';
+    const row = document.createElement('div'); row.className = 'size-row'; row.id = `sizerow-${s.id}`;
     row.innerHTML = `<div class="head"><label for="size-${s.id}">${s.label}</label><span></span></div>
                      <input type="range" id="size-${s.id}" min="${SIZE_MIN}" max="${SIZE_MAX}" step="5" value="${state.sizes[s.id]}">`;
     const out = row.querySelector('.head span'), input = row.querySelector('input');
@@ -211,7 +211,7 @@ function buildBackgrounds() {
   state.backgrounds = state.backgrounds || {};
   for (const b of BACKGROUNDS) {
     const v = state.backgrounds[b.id] || {};
-    const row = document.createElement('div'); row.className = 'bg-row';
+    const row = document.createElement('div'); row.className = 'bg-row'; row.id = `bgrow-${b.id}`;
     const slider = (key, label) => `
       <div class="head"><label for="bg-${b.id}-${key}">${label}</label><span>${v[key] ?? 100}%</span></div>
       <input type="range" id="bg-${b.id}-${key}" data-k="${key}" min="0" max="100" step="5" value="${v[key] ?? 100}">`;
@@ -280,6 +280,39 @@ function absOf(b) {
   return [toAbs(p.ax, p.x, W()), toAbs(p.ay, p.y, H)];
 }
 
+// settings that belong to a part, shown as links under its position
+const RELATED = {
+  health: [['bgrow-health', 'Background'], ['sizerow-numbers', 'Text size']],
+  ammo: [['bgrow-ammo', 'Background'], ['sizerow-numbers', 'Text size'], ['sizerow-reserve', 'Reserve size']],
+  minHealth: [['sizerow-mini', 'Text size']], minAmmo: [['sizerow-mini', 'Text size']],
+  topbar: [['bgrow-timer', 'Timer background'], ['bgrow-teams', 'Team boxes background'], ['sizerow-timer', 'Timer size']],
+  timer: [['bgrow-timer', 'Background'], ['sizerow-timer', 'Text size']],
+  killfeed: [['bgrow-killfeed', 'Background'], ['sizerow-kill', 'Text size']],
+  chat: [['bgrow-chat', 'Background']],
+  target: [['bgrow-popups', 'Background'], ['sizerow-body', 'Text size']],
+  healer: [['bgrow-popups', 'Background'], ['sizerow-body', 'Text size']],
+  meter: [['sizerow-menu', 'Text size']],
+  mButtons: [['sizerow-menu', 'Text size']], mStoreQuit: [['sizerow-menu', 'Text size']],
+  mMatchButtons: [['sizerow-menu', 'Text size']], mHudOptions: [['sizerow-menu', 'Text size']],
+};
+function relatedLinks(id) {
+  const r = RELATED[id];
+  if (!r) return '';
+  return `<div class="related">Also: ${r.map(([t, l]) => `<button class="link" data-goto="${t}">${l}</button>`).join(' · ')}</div>`;
+}
+
+// open the section holding an element, scroll it into view and flash it
+function reveal(target) {
+  requestAnimationFrame(() => {
+    const el = target === 'pos-edit' ? $('#positions .pos-edit') : document.getElementById(target);
+    if (!el) return;
+    const sec = el.closest('details');
+    if (sec) sec.open = true;
+    el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  });
+}
+
 function select(id) { ui.selected = id; buildPositions(); redraw(); }
 
 function buildPositions() {
@@ -314,6 +347,7 @@ function buildPositions() {
       <label for="py">Y</label><input id="py" type="number" step="1" value="${Math.round(y)}">
     </div>
     <div class="tf">xpos "${fmt(p.ax, p.x)}"  ypos "${fmt(p.ay, p.y)}"</div>
+    ${relatedLinks(b.id)}
     <button class="link" id="resetOne">Reset ${b.label.toLowerCase()}</button>`;
   box.appendChild(ed);
   const upd = () => {
@@ -321,6 +355,7 @@ function buildPositions() {
     changed(); buildPositions();
   };
   ed.querySelectorAll('input').forEach(el => el.addEventListener('change', upd));
+  ed.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => reveal(el.dataset.goto)));
   ed.querySelector('#resetOne').addEventListener('click', () => {
     delete state.positions[keyOf(b, MODE())]; changed(); buildPositions();
   });
@@ -337,7 +372,7 @@ function setupDrag() {
     drag = { id, sx: x, sy: y, ox, oy };
     cv.setPointerCapture(e.pointerId);
     cv.classList.add('moving');
-    if (ui.selected !== id) select(id);
+    if (ui.selected !== id) { select(id); reveal('pos-edit'); }
     cv.focus();
   });
   cv.addEventListener('pointermove', e => {
@@ -530,7 +565,7 @@ async function download() {
 
 // ------------------------------------------------------------------ start
 async function start() {
-  manifest = await (await fetch('hud/manifest.json?v=cb20e60093')).json();
+  manifest = await (await fetch('hud/manifest.json?v=b19d3566f4')).json();
   loadSharedLink();
   setMenuDefaults(manifest);
   registerParts(MENU_PARTS);

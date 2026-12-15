@@ -1,11 +1,11 @@
-import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=b19d3566f4';
-import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=b19d3566f4';
-import { recolourVtf } from './vtf.js?v=b19d3566f4';
-import { fontFamily, fontMetrics } from './fontname.js?v=b19d3566f4';
-import { Preview } from './preview.js?v=b19d3566f4';
-import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=b19d3566f4';
-import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=b19d3566f4';
-import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=b19d3566f4';
+import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=38e8ef829e';
+import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=38e8ef829e';
+import { recolourVtf } from './vtf.js?v=38e8ef829e';
+import { fontFamily, fontMetrics } from './fontname.js?v=38e8ef829e';
+import { Preview } from './preview.js?v=38e8ef829e';
+import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=38e8ef829e';
+import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=38e8ef829e';
+import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=38e8ef829e';
 
 const HUD = 'hud/hoboHUD/';
 const STORE = 'hobohud-customizer-v1';
@@ -206,27 +206,32 @@ function buildFonts() {
 }
 
 // ------------------------------------------------------------------ see-through backgrounds
-function buildBackgrounds() {
-  const box = $('#backgrounds'); box.innerHTML = '';
+// one background's sliders (fill, and outline / frame for boxes)
+function bgRow(b) {
   state.backgrounds = state.backgrounds || {};
-  for (const b of BACKGROUNDS) {
-    const v = state.backgrounds[b.id] || {};
-    const row = document.createElement('div'); row.className = 'bg-row'; row.id = `bgrow-${b.id}`;
-    const slider = (key, label) => `
-      <div class="head"><label for="bg-${b.id}-${key}">${label}</label><span>${v[key] ?? 100}%</span></div>
-      <input type="range" id="bg-${b.id}-${key}" data-k="${key}" min="0" max="100" step="5" value="${v[key] ?? 100}">`;
-    row.innerHTML = `<div class="bg-title">${b.label}${b.hint ? `<span class="hint">${b.hint}</span>` : ''}</div>` +
-      slider('fill', b.outline ? 'Background' : 'Opacity') + (b.outline ? slider('outline', b.outlineLabel || 'Outline') : '');
-    row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
-      const cur = { fill: 100, outline: 100, ...state.backgrounds[b.id] };
-      cur[inp.dataset.k] = +inp.value;
-      inp.previousElementSibling.querySelector('span').textContent = `${inp.value}%`;
-      if (cur.fill === 100 && cur.outline === 100) delete state.backgrounds[b.id]; else state.backgrounds[b.id] = cur;
-      changed();
-    }));
-    box.appendChild(row);
-  }
+  const v = state.backgrounds[b.id] || {};
+  const row = document.createElement('div'); row.className = 'bg-row'; row.id = `bgrow-${b.id}`;
+  const slider = (key, label) => `
+    <div class="head"><label for="bg-${b.id}-${key}">${label}</label><span>${v[key] ?? 100}%</span></div>
+    <input type="range" id="bg-${b.id}-${key}" data-k="${key}" min="0" max="100" step="5" value="${v[key] ?? 100}">`;
+  row.innerHTML = `<div class="bg-title">${b.label}${b.hint ? `<span class="hint">${b.hint}</span>` : ''}</div>` +
+    slider('fill', b.outline ? 'Background' : 'Opacity') + (b.outline ? slider('outline', b.outlineLabel || 'Outline') : '');
+  row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
+    const cur = { fill: 100, outline: 100, ...state.backgrounds[b.id] };
+    cur[inp.dataset.k] = +inp.value;
+    inp.previousElementSibling.querySelector('span').textContent = `${inp.value}%`;
+    if (cur.fill === 100 && cur.outline === 100) delete state.backgrounds[b.id]; else state.backgrounds[b.id] = cur;
+    changed();
+  }));
+  return row;
 }
+// backgrounds that belong to a movable part are edited with it; the rest sit under the parts list
+const PART_BGS = {
+  health: ['health'], ammo: ['ammo'], topbar: ['timer', 'teams'], timer: ['timer'],
+  killfeed: ['killfeed', 'killfeedLocal'], chat: ['chat'], target: ['popups'], healer: ['popups'],
+};
+const OTHER_BGS = BACKGROUNDS.filter(b => !Object.values(PART_BGS).flat().includes(b.id)).map(b => b.id);
+function buildBackgrounds() { buildPositions(); }
 
 // ------------------------------------------------------------------ HUD options
 function buildOptions() {
@@ -282,15 +287,14 @@ function absOf(b) {
 
 // settings that belong to a part, shown as links under its position
 const RELATED = {
-  health: [['bgrow-health', 'Background'], ['sizerow-numbers', 'Text size']],
-  ammo: [['bgrow-ammo', 'Background'], ['sizerow-numbers', 'Text size'], ['sizerow-reserve', 'Reserve size']],
+  health: [['sizerow-numbers', 'Text size']],
+  ammo: [['sizerow-numbers', 'Text size'], ['sizerow-reserve', 'Reserve size']],
   minHealth: [['sizerow-mini', 'Text size']], minAmmo: [['sizerow-mini', 'Text size']],
-  topbar: [['bgrow-timer', 'Timer background'], ['bgrow-teams', 'Team boxes background'], ['sizerow-timer', 'Timer size']],
-  timer: [['bgrow-timer', 'Background'], ['sizerow-timer', 'Text size']],
-  killfeed: [['bgrow-killfeed', 'Background'], ['sizerow-kill', 'Text size']],
-  chat: [['bgrow-chat', 'Background']],
-  target: [['bgrow-popups', 'Background'], ['sizerow-body', 'Text size']],
-  healer: [['bgrow-popups', 'Background'], ['sizerow-body', 'Text size']],
+  topbar: [['sizerow-timer', 'Timer size']],
+  timer: [['sizerow-timer', 'Text size']],
+  killfeed: [['sizerow-kill', 'Text size']],
+  target: [['sizerow-body', 'Text size']],
+  healer: [['sizerow-body', 'Text size']],
   meter: [['sizerow-menu', 'Text size']],
   mButtons: [['sizerow-menu', 'Text size']], mStoreQuit: [['sizerow-menu', 'Text size']],
   mMatchButtons: [['sizerow-menu', 'Text size']], mHudOptions: [['sizerow-menu', 'Text size']],
@@ -334,8 +338,15 @@ function buildPositions() {
     const which = ui.view === 'menu'
       ? `the ${MODE() === 'flat' ? 'flat' : 'day / night'} main menu's positions (switch the background under HUD options for the other layout)`
       : `the ${MODE() === 'min' ? 'minimal' : 'normal'} HUD's positions`;
-    p.textContent = `Pick a part here or click it in the preview, then drag it or type a position. These are ${which}.`;
-    box.appendChild(p); return;
+    p.textContent = `Pick a part here or click it in the preview, then drag it, type a position or change its background. These are ${which}.`;
+    box.appendChild(p);
+    if (ui.view === 'hud') {
+      const o = document.createElement('div'); o.className = 'other-bgs';
+      o.innerHTML = '<div class="group-head">Other backgrounds</div>';
+      OTHER_BGS.forEach(id => o.appendChild(bgRow(BACKGROUNDS.find(x => x.id === id))));
+      box.appendChild(o);
+    }
+    return;
   }
   const [x, y] = absOf(b), p = posOf(state, b, MODE());
   const ed = document.createElement('div'); ed.className = 'pos-edit';
@@ -349,6 +360,12 @@ function buildPositions() {
     <div class="tf">xpos "${fmt(p.ax, p.x)}"  ypos "${fmt(p.ay, p.y)}"</div>
     ${relatedLinks(b.id)}
     <button class="link" id="resetOne">Reset ${b.label.toLowerCase()}</button>`;
+  const bgs = (ui.view === 'hud' && PART_BGS[b.id]) || [];
+  if (bgs.length) {
+    const wrap = document.createElement('div'); wrap.className = 'part-bgs';
+    bgs.forEach(id => wrap.appendChild(bgRow(BACKGROUNDS.find(x => x.id === id))));
+    ed.insertBefore(wrap, ed.querySelector('.related') || ed.querySelector('#resetOne'));
+  }
   box.appendChild(ed);
   const upd = () => {
     placeAbs(b, +ed.querySelector('#px').value, +ed.querySelector('#py').value);
@@ -565,7 +582,7 @@ async function download() {
 
 // ------------------------------------------------------------------ start
 async function start() {
-  manifest = await (await fetch('hud/manifest.json?v=b19d3566f4')).json();
+  manifest = await (await fetch('hud/manifest.json?v=38e8ef829e')).json();
   loadSharedLink();
   setMenuDefaults(manifest);
   registerParts(MENU_PARTS);
@@ -587,7 +604,7 @@ async function start() {
 
   await restoreFonts();
   buildColours(); buildSizes(); buildFonts(); buildPositions(); buildOptions(); buildBackgrounds();
-  $('#resetBackgrounds').addEventListener('click', () => { state.backgrounds = {}; buildBackgrounds(); changed(); });
+  $('#resetBackgrounds').addEventListener('click', () => { state.backgrounds = {}; buildPositions(); changed(); });
   $('#resetColours').addEventListener('click', () => { state.colours = defaults().colours; buildColours(); changed(); });
   $('#resetSizes').addEventListener('click', () => { state.sizes = defaults().sizes; buildSizes(); changed(); });
   $('#download').addEventListener('click', download);

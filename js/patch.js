@@ -1,6 +1,6 @@
 // Text edits on hoboHUD's .res / .txt files.
 
-import { literalMap, SIZES, hex2rgb, BACKGROUNDS } from './settings.js?v=b19d3566f4';
+import { literalMap, SIZES, hex2rgb, BACKGROUNDS } from './settings.js?v=38e8ef829e';
 
 // ---- text in / out (TF2 files are UTF-8, a few stock copies are UTF-16 with a BOM)
 export function decodeText(buf) {

@@ -1,0 +1,14 @@
+Fonts for hoboHUD
+=================
+hoboHUD's default fonts are not included in this download:
+
+  Daydream    (headings, numbers)   https://www.dafont.com/daydream-3.font
+  Cute Pixel  (body text, timer)    https://www.dafont.com/cutepixel.font
+
+To use them, put the font files here with exactly these names:
+
+  Daydream.ttf
+  CutePixel.ttf
+
+If you uploaded your own fonts on the customizer site, they are already in this folder and
+hoboHUD is set up to use them.

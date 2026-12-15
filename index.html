@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hoboHUD customizer</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%23d84040%27/%3E%3Cpath d=%27M4 4v8M4 8h8M12 4v8%27 stroke=%27white%27 stroke-width=%272%27/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <h1>hobo<span>HUD</span> <small>customizer</small></h1>
+  <span id="version" class="muted"></span>
+</header>
+
+<main class="layout">
+  <section class="stage">
+    <div class="stage-bar">
+      <div class="seg" id="teamSeg" role="group" aria-label="Preview team">
+        <button data-team="red" class="on">Red team</button>
+        <button data-team="blu">Blu team</button>
+      </div>
+      <div class="seg" id="aspectSeg" role="group" aria-label="Preview screen shape">
+        <button data-aspect="16:9" class="on">16:9</button>
+        <button data-aspect="16:10">16:10</button>
+        <button data-aspect="4:3">4:3</button>
+      </div>
+    </div>
+    <div class="canvas-wrap"><canvas id="preview" aria-label="HUD preview"></canvas></div>
+    <p class="muted small">Preview of the in-game HUD. Close to the real thing, but TF2 draws text a little differently from a browser.</p>
+  </section>
+
+  <aside class="panel">
+    <details open>
+      <summary>Format</summary>
+      <div class="seg wide" id="formatSeg" role="group" aria-label="Format">
+        <button data-format="regular" class="on">Regular</button>
+        <button data-format="4k">4K (3840×2160)</button>
+      </div>
+      <p class="muted small">4K uses stock-sized backpack item pictures, which fixes a black bar over graded items at 3840×2160.</p>
+    </details>
+
+    <details open>
+      <summary>Colours</summary>
+      <div id="colours"></div>
+      <button class="link" id="resetColours">Reset colours</button>
+    </details>
+
+    <details open>
+      <summary>Text sizes</summary>
+      <div id="sizes"></div>
+      <button class="link" id="resetSizes">Reset sizes</button>
+    </details>
+
+    <details open>
+      <summary>Fonts</summary>
+      <div id="fonts"></div>
+    </details>
+
+    <div class="download">
+      <button id="download" class="primary">Download hoboHUD.zip</button>
+      <div class="progress" hidden><div class="bar"></div></div>
+      <p id="status" class="muted small" aria-live="polite"></p>
+      <p class="muted small">Unzip into <code>tf/custom/</code> so you get <code>tf/custom/hoboHUD/</code>.</p>
+    </div>
+  </aside>
+</main>
+
+<script src="js/vendor/jszip.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

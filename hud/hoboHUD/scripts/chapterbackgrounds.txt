@@ -1,0 +1,16 @@
+// hoboHUD - every startup background is the hoboHUD one
+"chapters"
+{
+	1	"background_hobohud"
+	2	"background_hobohud"
+	3	"background_hobohud"
+	4	"background_hobohud"
+}
+// left as stock - these name background maps, not images
+"BackgroundMaps"
+{
+	1	"background_2fort"
+	2	"background_gravelpit"
+	3	"background_upward"
+	4	"background_mvm"
+}

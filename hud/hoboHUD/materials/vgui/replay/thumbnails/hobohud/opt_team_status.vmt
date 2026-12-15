@@ -1,0 +1,9 @@
+"UnlitGeneric"
+{
+	"$basetexture"	"vgui/replay/thumbnails/hobohud/opt_team_status"
+	"$translucent"	"1"
+	"$ignorez"		"1"
+	"$vertexcolor"	"1"
+	"$vertexalpha"	"1"
+	"$no_fullbright" "1"
+}

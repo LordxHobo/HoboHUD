@@ -1,0 +1,2247 @@
+{
+"version": "v1.1.8",
+"files": [
+[
+"CHANGELOG.md",
+49426
+],
+[
+"README.md",
+2438
+],
+[
+"cfg/hobohud_firstrun.cfg",
+662
+],
+[
+"cfg/hobohud_init.cfg",
+6812
+],
+[
+"cfg/joystick.cfg",
+116
+],
+[
+"info.vdf",
+32
+],
+[
+"materials/console/background_2fort.vmt",
+163
+],
+[
+"materials/console/background_2fort_widescreen.vmt",
+174
+],
+[
+"materials/console/background_borneo.vmt",
+163
+],
+[
+"materials/console/background_borneo_widescreen.vmt",
+174
+],
+[
+"materials/console/background_gravelpit.vmt",
+163
+],
+[
+"materials/console/background_gravelpit_widescreen.vmt",
+174
+],
+[
+"materials/console/background_hobohud.vmt",
+163
+],
+[
+"materials/console/background_hobohud.vtf",
+4194384
+],
+[
+"materials/console/background_hobohud_widescreen.vmt",
+174
+],
+[
+"materials/console/background_hobohud_widescreen.vtf",
+8388688
+],
+[
+"materials/console/background_mvm.vmt",
+163
+],
+[
+"materials/console/background_mvm_widescreen.vmt",
+174
+],
+[
+"materials/console/background_process.vmt",
+163
+],
+[
+"materials/console/background_process_widescreen.vmt",
+174
+],
+[
+"materials/console/background_upward.vmt",
+163
+],
+[
+"materials/console/background_upward_widescreen.vmt",
+174
+],
+[
+"materials/console/background_xmas2020.vmt",
+163
+],
+[
+"materials/console/background_xmas2020_widescreen.vmt",
+174
+],
+[
+"materials/console/background_xmas2023.vmt",
+163
+],
+[
+"materials/console/background_xmas2023_widescreen.vmt",
+174
+],
+[
+"materials/console/startup_loading.vtf",
+32848
+],
+[
+"materials/hud/cart_blue.vmt",
+149
+],
+[
+"materials/hud/cart_blue.vtf",
+16464
+],
+[
+"materials/hud/cart_blue_bottom.vmt",
+156
+],
+[
+"materials/hud/cart_blue_bottom.vtf",
+16464
+],
+[
+"materials/hud/cart_home_blue.vmt",
+154
+],
+[
+"materials/hud/cart_home_blue.vtf",
+16464
+],
+[
+"materials/hud/cart_home_blue_opaque.vmt",
+161
+],
+[
+"materials/hud/cart_home_blue_opaque.vtf",
+16464
+],
+[
+"materials/hud/cart_home_blue_square.vmt",
+161
+],
+[
+"materials/hud/cart_home_blue_square.vtf",
+16464
+],
+[
+"materials/hud/cart_home_red.vmt",
+153
+],
+[
+"materials/hud/cart_home_red.vtf",
+16464
+],
+[
+"materials/hud/cart_home_red_opaque.vmt",
+160
+],
+[
+"materials/hud/cart_home_red_opaque.vtf",
+16464
+],
+[
+"materials/hud/cart_home_red_square.vmt",
+160
+],
+[
+"materials/hud/cart_home_red_square.vtf",
+16464
+],
+[
+"materials/hud/cart_neutral.vmt",
+152
+],
+[
+"materials/hud/cart_neutral.vtf",
+16464
+],
+[
+"materials/hud/cart_neutral_bottom.vmt",
+159
+],
+[
+"materials/hud/cart_neutral_bottom.vtf",
+16464
+],
+[
+"materials/hud/cart_point_blue.vmt",
+155
+],
+[
+"materials/hud/cart_point_blue.vtf",
+16464
+],
+[
+"materials/hud/cart_point_blue_opaque.vmt",
+162
+],
+[
+"materials/hud/cart_point_blue_opaque.vtf",
+16464
+],
+[
+"materials/hud/cart_point_neutral.vmt",
+158
+],
+[
+"materials/hud/cart_point_neutral.vtf",
+16464
+],
+[
+"materials/hud/cart_point_neutral_opaque.vmt",
+165
+],
+[
+"materials/hud/cart_point_neutral_opaque.vtf",
+16464
+],
+[
+"materials/hud/cart_point_red.vmt",
+154
+],
+[
+"materials/hud/cart_point_red.vtf",
+16464
+],
+[
+"materials/hud/cart_point_red_opaque.vmt",
+161
+],
+[
+"materials/hud/cart_point_red_opaque.vtf",
+16464
+],
+[
+"materials/hud/cart_red.vmt",
+148
+],
+[
+"materials/hud/cart_red.vtf",
+16464
+],
+[
+"materials/hud/cart_red_bottom.vmt",
+155
+],
+[
+"materials/hud/cart_red_bottom.vtf",
+16464
+],
+[
+"materials/hud/cart_track.vmt",
+150
+],
+[
+"materials/hud/cart_track.vtf",
+32848
+],
+[
+"materials/hud/cart_track_blue.vmt",
+155
+],
+[
+"materials/hud/cart_track_blue.vtf",
+32848
+],
+[
+"materials/hud/cart_track_blue_opaque.vmt",
+162
+],
+[
+"materials/hud/cart_track_blue_opaque.vtf",
+32848
+],
+[
+"materials/hud/cart_track_neutral_opaque.vmt",
+165
+],
+[
+"materials/hud/cart_track_neutral_opaque.vtf",
+32848
+],
+[
+"materials/hud/cart_track_red.vmt",
+154
+],
+[
+"materials/hud/cart_track_red.vtf",
+32848
+],
+[
+"materials/hud/cart_track_red_opaque.vmt",
+161
+],
+[
+"materials/hud/cart_track_red_opaque.vtf",
+32848
+],
+[
+"materials/hud/objectives_flagpanel_briefcase.vmt",
+170
+],
+[
+"materials/hud/objectives_flagpanel_briefcase.vtf",
+16464
+],
+[
+"materials/hud/objectives_flagpanel_compass_blue.vmt",
+173
+],
+[
+"materials/hud/objectives_flagpanel_compass_blue.vtf",
+65616
+],
+[
+"materials/hud/objectives_flagpanel_compass_blue_noArrow.vmt",
+181
+],
+[
+"materials/hud/objectives_flagpanel_compass_blue_noArrow.vtf",
+65616
+],
+[
+"materials/hud/objectives_flagpanel_compass_grey.vmt",
+173
+],
+[
+"materials/hud/objectives_flagpanel_compass_grey.vtf",
+65616
+],
+[
+"materials/hud/objectives_flagpanel_compass_grey_with_red.vmt",
+182
+],
+[
+"materials/hud/objectives_flagpanel_compass_grey_with_red.vtf",
+65616
+],
+[
+"materials/hud/objectives_flagpanel_compass_red.vmt",
+172
+],
+[
+"materials/hud/objectives_flagpanel_compass_red.vtf",
+65616
+],
+[
+"materials/hud/objectives_flagpanel_compass_red_noArrow.vmt",
+180
+],
+[
+"materials/hud/objectives_flagpanel_compass_red_noArrow.vtf",
+65616
+],
+[
+"materials/sprites/obj_icons/icon_obj_blu.vmt",
+166
+],
+[
+"materials/sprites/obj_icons/icon_obj_blu.vtf",
+16464
+],
+[
+"materials/sprites/obj_icons/icon_obj_blu_locked.vmt",
+173
+],
+[
+"materials/sprites/obj_icons/icon_obj_blu_locked.vtf",
+16464
+],
+[
+"materials/sprites/obj_icons/icon_obj_neutral.vmt",
+170
+],
+[
+"materials/sprites/obj_icons/icon_obj_neutral.vtf",
+16464
+],
+[
+"materials/sprites/obj_icons/icon_obj_neutral_locked.vmt",
+177
+],
+[
+"materials/sprites/obj_icons/icon_obj_neutral_locked.vtf",
+16464
+],
+[
+"materials/sprites/obj_icons/icon_obj_red.vmt",
+166
+],
+[
+"materials/sprites/obj_icons/icon_obj_red.vtf",
+16464
+],
+[
+"materials/sprites/obj_icons/icon_obj_red_locked.vmt",
+173
+],
+[
+"materials/sprites/obj_icons/icon_obj_red_locked.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/arrow_down.vmt",
+178
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/arrow_down.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/arrow_down_red.vmt",
+182
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/arrow_down_red.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/arrow_up.vmt",
+176
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/arrow_up.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/arrow_up_red.vmt",
+180
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/arrow_up_red.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/asterisk.vmt",
+176
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/asterisk.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/back_esc.vmt",
+176
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/back_esc.vtf",
+131152
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/blank.vmt",
+173
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/blank.vtf",
+1104
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/bp_arrow_left.vmt",
+181
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/bp_arrow_left.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/bp_arrow_right.vmt",
+182
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/bp_arrow_right.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/catalog.vmt",
+175
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/catalog.vtf",
+131152
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/demoman_colour.vmt",
+182
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/demoman_colour.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/demoman_grey.vmt",
+180
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/demoman_grey.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/engineer_colour.vmt",
+183
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/engineer_colour.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/engineer_grey.vmt",
+181
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/engineer_grey.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/findgame_box.vmt",
+180
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/findgame_box.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/findgame_frame.vmt",
+182
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/findgame_frame.vtf",
+262224
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/heavy_colour.vmt",
+180
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/heavy_colour.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/heavy_grey.vmt",
+178
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/heavy_grey.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/hud_box.vmt",
+175
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/hud_box.vtf",
+131152
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/hud_box_blu.vmt",
+179
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/hud_box_blu.vtf",
+131152
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/hud_box_ring.vmt",
+180
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/hud_box_ring.vtf",
+131152
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/icon_advoptions.vmt",
+183
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/icon_advoptions.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/icon_coach.vmt",
+178
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/icon_coach.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/icon_contracker.vmt",
+183
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/icon_contracker.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/icon_mute.vmt",
+177
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/icon_mute.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/icon_options.vmt",
+180
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/icon_options.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/icon_report.vmt",
+179
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/icon_report.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/icon_vote.vmt",
+177
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/icon_vote.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/inspect_bg.vmt",
+178
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/inspect_bg.vtf",
+262224
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/keycap.vmt",
+174
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/keycap.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/logo.vmt",
+172
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/logo.vtf",
+262224
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/medic_colour.vmt",
+180
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/medic_colour.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/medic_grey.vmt",
+178
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/medic_grey.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/menu_bg_day_l.vmt",
+300
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/menu_bg_day_l.vtf",
+31457360
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/menu_bg_day_r.vmt",
+300
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/menu_bg_day_r.vtf",
+31457360
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/menu_bg_night_l.vmt",
+302
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/menu_bg_night_l.vtf",
+31457360
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/menu_bg_night_r.vmt",
+302
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/menu_bg_night_r.vtf",
+31457360
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/noti_frame.vmt",
+178
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/noti_frame.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/opt_chat_size.vmt",
+181
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/opt_chat_size.vtf",
+65616
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/opt_crosshair_uber.vmt",
+186
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/opt_crosshair_uber.vtf",
+65616
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/opt_damage_numbers.vmt",
+186
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/opt_damage_numbers.vtf",
+65616
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/opt_friends_list.vmt",
+184
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/opt_friends_list.vtf",
+65616
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/opt_killstreak.vmt",
+182
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/opt_killstreak.vtf",
+65616
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/opt_menu_bg.vmt",
+179
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/opt_menu_bg.vtf",
+65616
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/opt_payload_bubble.vmt",
+186
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/opt_payload_bubble.vtf",
+65616
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/opt_team_status.vmt",
+183
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/opt_team_status.vtf",
+65616
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/panel_blu.vmt",
+177
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/panel_blu.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/panel_neutral.vmt",
+181
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/panel_neutral.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/panel_red.vmt",
+177
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/panel_red.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/percent.vmt",
+175
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/percent.vtf",
+1104
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/plus.vmt",
+172
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/plus.vtf",
+4176
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/pyro_colour.vmt",
+179
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/pyro_colour.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/pyro_grey.vmt",
+177
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/pyro_grey.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/scout_colour.vmt",
+180
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/scout_colour.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/scout_grey.vmt",
+178
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/scout_grey.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/scroll_box.vmt",
+178
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/scroll_box.vtf",
+336
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/scroll_line.vmt",
+179
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/scroll_line.vtf",
+336
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/slot_red.vmt",
+176
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/slot_red.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/slot_red_hover.vmt",
+182
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/slot_red_hover.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/slot_selected.vmt",
+181
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/slot_selected.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/slot_white.vmt",
+178
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/slot_white.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/slot_white_hover.vmt",
+184
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/slot_white_hover.vtf",
+16464
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/sniper_colour.vmt",
+181
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/sniper_colour.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/sniper_grey.vmt",
+179
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/sniper_grey.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/soldier_colour.vmt",
+182
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/soldier_colour.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/soldier_grey.vmt",
+180
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/soldier_grey.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/spy_colour.vmt",
+178
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/spy_colour.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/spy_grey.vmt",
+176
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/spy_grey.vtf",
+524368
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/teamstatus_blu.vmt",
+182
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/teamstatus_blu.vtf",
+65616
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/teamstatus_red.vmt",
+182
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/teamstatus_red.vtf",
+65616
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/teamstatus_timer.vmt",
+184
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/teamstatus_timer.vtf",
+32848
+],
+[
+"materials/vgui/voice/icntlk_local.vmt",
+159
+],
+[
+"materials/vgui/voice/icntlk_local.vtf",
+16464
+],
+[
+"materials/vgui/voice/icntlk_sv.vmt",
+156
+],
+[
+"materials/vgui/voice/icntlk_sv.vtf",
+4176
+],
+[
+"materials/voice/icntlk_local.vmt",
+154
+],
+[
+"materials/voice/icntlk_local.vtf",
+16464
+],
+[
+"materials/voice/icntlk_sv.vmt",
+151
+],
+[
+"materials/voice/icntlk_sv.vtf",
+4176
+],
+[
+"resource/GameMenu.res",
+1854
+],
+[
+"resource/chatscheme.res",
+13752
+],
+[
+"resource/clientscheme.res",
+83409
+],
+[
+"resource/fonts/PUT_FONTS_HERE.txt",
+464
+],
+[
+"resource/hobo_base/clientscheme_base.res",
+128272
+],
+[
+"resource/hobo_base/sourcescheme_tf.res",
+8343
+],
+[
+"resource/sourcescheme.res",
+9776
+],
+[
+"resource/ui/basechat.res",
+1223
+],
+[
+"resource/ui/charinfoarmorysubpanel.res",
+7328
+],
+[
+"resource/ui/charinfoloadoutsubpanel.res",
+19286
+],
+[
+"resource/ui/charinfopanel.res",
+3958
+],
+[
+"resource/ui/chatpopup.res",
+209
+],
+[
+"resource/ui/classloadoutpanel.res",
+1408
+],
+[
+"resource/ui/classselection.res",
+38649
+],
+[
+"resource/ui/craftingpanel.res",
+3060
+],
+[
+"resource/ui/econ/backpackpanel.res",
+10847
+],
+[
+"resource/ui/econ/confirmdialog.res",
+1235
+],
+[
+"resource/ui/econ/confirmdialogabandonnopenalty.res",
+571
+],
+[
+"resource/ui/econ/confirmdialogabandonpenalty.res",
+571
+],
+[
+"resource/ui/econ/confirmdialogabandonsafe.res",
+561
+],
+[
+"resource/ui/econ/confirmdialogoptout.res",
+551
+],
+[
+"resource/ui/econ/genericnotificationtoast.res",
+422
+],
+[
+"resource/ui/econ/genericnotificationtoastmainmenu.res",
+494
+],
+[
+"resource/ui/econ/inspectionpanel.res",
+3534
+],
+[
+"resource/ui/econ/itempickuppanel.res",
+1029
+],
+[
+"resource/ui/econ/notificationspresentpanel.res",
+475
+],
+[
+"resource/ui/econ/notificationtoastcontainer.res",
+392
+],
+[
+"resource/ui/econ/notificationtoastcontrol.res",
+1648
+],
+[
+"resource/ui/econ/store/v2/storehome_base.res",
+4296
+],
+[
+"resource/ui/econ/store/v2/storehome_premium.res",
+615
+],
+[
+"resource/ui/econ/store/v2/storepage.res",
+4738
+],
+[
+"resource/ui/econ/store/v2/storepanel.res",
+2427
+],
+[
+"resource/ui/econ/tradingstartdialog.res",
+5570
+],
+[
+"resource/ui/flagstatus.res",
+1042
+],
+[
+"resource/ui/freezepanel_basic.res",
+9916
+],
+[
+"resource/ui/freezepanelcallout.res",
+583
+],
+[
+"resource/ui/freezepanelkillerhealth.res",
+250
+],
+[
+"resource/ui/globalchat.res",
+1894
+],
+[
+"resource/ui/hobo_base/charinfoarmorysubpanel.res",
+11186
+],
+[
+"resource/ui/hobo_base/charinfoloadoutsubpanel.res",
+45984
+],
+[
+"resource/ui/hobo_base/chatpopup.res",
+1082
+],
+[
+"resource/ui/hobo_base/classloadoutpanel.res",
+12116
+],
+[
+"resource/ui/hobo_base/craftingpanel.res",
+9796
+],
+[
+"resource/ui/hobo_base/econ/backpackpanel.res",
+33311
+],
+[
+"resource/ui/hobo_base/econ/confirmdialog.res",
+2800
+],
+[
+"resource/ui/hobo_base/econ/confirmdialogabandonnopenalty.res",
+3604
+],
+[
+"resource/ui/hobo_base/econ/confirmdialogabandonpenalty.res",
+3607
+],
+[
+"resource/ui/hobo_base/econ/confirmdialogabandonsafe.res",
+3362
+],
+[
+"resource/ui/hobo_base/econ/confirmdialogoptout.res",
+2531
+],
+[
+"resource/ui/hobo_base/econ/genericnotificationtoast.res",
+1487
+],
+[
+"resource/ui/hobo_base/econ/genericnotificationtoastmainmenu.res",
+1769
+],
+[
+"resource/ui/hobo_base/econ/inspectionpanel.res",
+11519
+],
+[
+"resource/ui/hobo_base/econ/itempickuppanel.res",
+7489
+],
+[
+"resource/ui/hobo_base/econ/notificationspresentpanel.res",
+710
+],
+[
+"resource/ui/hobo_base/econ/notificationtoastcontainer.res",
+702
+],
+[
+"resource/ui/hobo_base/econ/notificationtoastcontrol.res",
+5042
+],
+[
+"resource/ui/hobo_base/econ/store/v2/storehome_base.res",
+11803
+],
+[
+"resource/ui/hobo_base/econ/store/v2/storepage.res",
+57605
+],
+[
+"resource/ui/hobo_base/econ/store/v2/storepanel.res",
+4442
+],
+[
+"resource/ui/hobo_base/econ/tradingstartdialog.res",
+9923
+],
+[
+"resource/ui/hobo_base/freezepanelcallout.res",
+1284
+],
+[
+"resource/ui/hobo_base/freezepanelkillerhealth.res",
+1440
+],
+[
+"resource/ui/hobo_base/globalchat.res",
+2293
+],
+[
+"resource/ui/hobo_base/hudhealthaccount.res",
+315
+],
+[
+"resource/ui/hobo_base/huditemattributetracker.res",
+1628
+],
+[
+"resource/ui/hobo_base/hudkillstreaknotice.res",
+607
+],
+[
+"resource/ui/hobo_base/hudobjectivekothtimepanel.res",
+3840
+],
+[
+"resource/ui/hobo_base/invitenotification.res",
+2834
+],
+[
+"resource/ui/hobo_base/itemoptionspanel.res",
+1875
+],
+[
+"resource/ui/hobo_base/itemselectionpanel.res",
+8495
+],
+[
+"resource/ui/hobo_base/loadoutpresetpanel.res",
+580
+],
+[
+"resource/ui/hobo_base/mainmenuoverride.res",
+62018
+],
+[
+"resource/ui/hobo_base/matchmakingdashboard.res",
+16823
+],
+[
+"resource/ui/hobo_base/matchmakingdashboardcasualcriteria.res",
+1877
+],
+[
+"resource/ui/hobo_base/matchmakingdashboardcomp.res",
+2699
+],
+[
+"resource/ui/hobo_base/matchmakingdashboardcompaccess.res",
+514
+],
+[
+"resource/ui/hobo_base/matchmakingdashboardeventmatch.res",
+4518
+],
+[
+"resource/ui/hobo_base/matchmakingdashboardmvmcriteria.res",
+4404
+],
+[
+"resource/ui/hobo_base/matchmakingdashboardmvmmodeselect.res",
+5403
+],
+[
+"resource/ui/hobo_base/matchmakingdashboardplaylist.res",
+1138
+],
+[
+"resource/ui/hobo_base/matchmakingdashboardsidepanel.res",
+2613
+],
+[
+"resource/ui/hobo_base/mvmcriteria.res",
+12896
+],
+[
+"resource/ui/hobo_base/pvpcasualrankpanel.res",
+222
+],
+[
+"resource/ui/hobo_base/pvprankpanel.res",
+10587
+],
+[
+"resource/ui/hobo_base/spectator.res",
+8286
+],
+[
+"resource/ui/hobo_base/spectatortournament.res",
+8316
+],
+[
+"resource/ui/hobo_base/steamfriendpanel.res",
+1486
+],
+[
+"resource/ui/hobo_base/targetid.res",
+5646
+],
+[
+"resource/ui/hobo_base/tfadvancedoptionsdialog.res",
+2844
+],
+[
+"resource/ui/hobo_base/training/main.res",
+6032
+],
+[
+"resource/ui/hobo_base/training/modeselection/modepanel.res",
+2378
+],
+[
+"resource/ui/hobo_base/training/offlinepractice/mapselection.res",
+5929
+],
+[
+"resource/ui/hobo_base/training/offlinepractice/practicemodeselection.res",
+3518
+],
+[
+"resource/ui/hobo_base/winpanel.res",
+15464
+],
+[
+"resource/ui/hobo_opt/chat_font.res",
+217
+],
+[
+"resource/ui/hobo_opt/chat_size.res",
+350
+],
+[
+"resource/ui/hobo_opt/crosshair_uber.res",
+219
+],
+[
+"resource/ui/hobo_opt/friends_list.res",
+215
+],
+[
+"resource/ui/hobo_opt/killstreak.res",
+194
+],
+[
+"resource/ui/hobo_opt/menu_bg.res",
+696
+],
+[
+"resource/ui/hobo_opt/payload_bubble.res",
+309
+],
+[
+"resource/ui/hobo_opt/team_status.res",
+186
+],
+[
+"resource/ui/hudammoweapons.res",
+3275
+],
+[
+"resource/ui/hudarenateammenu.res",
+7083
+],
+[
+"resource/ui/hudbowcharge.res",
+481
+],
+[
+"resource/ui/huddamageaccount.res",
+364
+],
+[
+"resource/ui/huddemomancharge.res",
+485
+],
+[
+"resource/ui/huddemomanpipes.res",
+3879
+],
+[
+"resource/ui/hudhealthaccount.res",
+325
+],
+[
+"resource/ui/huditemattributetracker.res",
+530
+],
+[
+"resource/ui/huditemeffectmeter.res",
+1402
+],
+[
+"resource/ui/huditemeffectmeter_cleaver.res",
+1414
+],
+[
+"resource/ui/huditemeffectmeter_demoman.res",
+1772
+],
+[
+"resource/ui/huditemeffectmeter_engineer.res",
+1775
+],
+[
+"resource/ui/huditemeffectmeter_halloweensouls.res",
+1902
+],
+[
+"resource/ui/huditemeffectmeter_heavy.res",
+2582
+],
+[
+"resource/ui/huditemeffectmeter_kartcharge.res",
+1794
+],
+[
+"resource/ui/huditemeffectmeter_killstreak.res",
+1903
+],
+[
+"resource/ui/huditemeffectmeter_organs.res",
+1765
+],
+[
+"resource/ui/huditemeffectmeter_particlecannon.res",
+1425
+],
+[
+"resource/ui/huditemeffectmeter_pomson.res",
+1417
+],
+[
+"resource/ui/huditemeffectmeter_powerupbottle.res",
+2065
+],
+[
+"resource/ui/huditemeffectmeter_pyro.res",
+1408
+],
+[
+"resource/ui/huditemeffectmeter_raygun.res",
+1417
+],
+[
+"resource/ui/huditemeffectmeter_sapper.res",
+1421
+],
+[
+"resource/ui/huditemeffectmeter_scout.res",
+1416
+],
+[
+"resource/ui/huditemeffectmeter_sniper.res",
+1774
+],
+[
+"resource/ui/huditemeffectmeter_sniperfocus.res",
+1421
+],
+[
+"resource/ui/huditemeffectmeter_sodapopper.res",
+1418
+],
+[
+"resource/ui/huditemeffectmeter_spy.res",
+1770
+],
+[
+"resource/ui/huditemeffectmeter_spyknife.res",
+1419
+],
+[
+"resource/ui/hudkillstreaknotice.res",
+395
+],
+[
+"resource/ui/hudmatchstatus.res",
+16557
+],
+[
+"resource/ui/hudmediccharge.res",
+4286
+],
+[
+"resource/ui/hudobjectiveflagpanel.res",
+7021
+],
+[
+"resource/ui/hudobjectivekothtimepanel.res",
+1510
+],
+[
+"resource/ui/hudobjectivetimepanel.res",
+5013
+],
+[
+"resource/ui/hudplayerclass.res",
+6367
+],
+[
+"resource/ui/hudplayerhealth.res",
+12933
+],
+[
+"resource/ui/hudroundcounter.res",
+1165
+],
+[
+"resource/ui/hudteamgoal.res",
+1632
+],
+[
+"resource/ui/intromenu.res",
+5962
+],
+[
+"resource/ui/invitenotification.res",
+2388
+],
+[
+"resource/ui/itemoptionspanel.res",
+931
+],
+[
+"resource/ui/itemselectionpanel.res",
+1981
+],
+[
+"resource/ui/loadoutpresetpanel.res",
+265
+],
+[
+"resource/ui/mainmenueventplaylistentry.res",
+404
+],
+[
+"resource/ui/mainmenuoverride.res",
+98086
+],
+[
+"resource/ui/mainmenuplaylistentry.res",
+4982
+],
+[
+"resource/ui/mapinfomenu.res",
+6351
+],
+[
+"resource/ui/matchmakingdashboard.res",
+5736
+],
+[
+"resource/ui/matchmakingdashboardcasualcriteria.res",
+371
+],
+[
+"resource/ui/matchmakingdashboardcomp.res",
+346
+],
+[
+"resource/ui/matchmakingdashboardcompaccess.res",
+255
+],
+[
+"resource/ui/matchmakingdashboardeventmatch.res",
+359
+],
+[
+"resource/ui/matchmakingdashboardmvmcriteria.res",
+409
+],
+[
+"resource/ui/matchmakingdashboardmvmmodeselect.res",
+560
+],
+[
+"resource/ui/matchmakingdashboardplaylist.res",
+359
+],
+[
+"resource/ui/mvmcriteria.res",
+510
+],
+[
+"resource/ui/objectivestatusescort.res",
+9768
+],
+[
+"resource/ui/scoreboard.res",
+31187
+],
+[
+"resource/ui/spectator.res",
+782
+],
+[
+"resource/ui/spectatortournament.res",
+209
+],
+[
+"resource/ui/statsummary.res",
+44917
+],
+[
+"resource/ui/steamfriendpanel.res",
+572
+],
+[
+"resource/ui/targetid.res",
+1368
+],
+[
+"resource/ui/teammenu.res",
+14836
+],
+[
+"resource/ui/textwindow.res",
+4990
+],
+[
+"resource/ui/tfadvancedoptionsdialog.res",
+1814
+],
+[
+"resource/ui/training/main.res",
+1689
+],
+[
+"resource/ui/training/modeselection/modepanel.res",
+1116
+],
+[
+"resource/ui/training/offlinepractice/mapselection.res",
+2268
+],
+[
+"resource/ui/training/offlinepractice/practicemodeselection.res",
+1239
+],
+[
+"resource/ui/winpanel.res",
+3753
+],
+[
+"scripts/chapterbackgrounds.txt",
+338
+],
+[
+"scripts/hudanimations_tf.txt",
+62413
+],
+[
+"scripts/hudlayout.res",
+21206
+]
+],
+"textures": {
+"materials/hud/cart_blue.vtf": {
+"team": "blu",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/cart_blue_bottom.vtf": {
+"team": "blu",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/cart_home_blue.vtf": {
+"team": "blu",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/cart_home_blue_opaque.vtf": {
+"team": "blu",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/cart_home_blue_square.vtf": {
+"team": "blu",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/cart_home_red.vtf": {
+"team": "red",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/cart_home_red_opaque.vtf": {
+"team": "red",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/cart_home_red_square.vtf": {
+"team": "red",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/cart_neutral.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/cart_neutral_bottom.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/cart_point_blue.vtf": {
+"team": "blu",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/cart_point_blue_opaque.vtf": {
+"team": "blu",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/cart_point_neutral.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/cart_point_neutral_opaque.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/cart_point_red.vtf": {
+"team": "red",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/cart_point_red_opaque.vtf": {
+"team": "red",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/cart_red.vtf": {
+"team": "red",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/cart_red_bottom.vtf": {
+"team": "red",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/cart_track.vtf": {
+"team": null,
+"w": 512,
+"h": 16,
+"hsize": 80
+},
+"materials/hud/cart_track_blue.vtf": {
+"team": "blu",
+"w": 512,
+"h": 16,
+"hsize": 80
+},
+"materials/hud/cart_track_blue_opaque.vtf": {
+"team": "blu",
+"w": 512,
+"h": 16,
+"hsize": 80
+},
+"materials/hud/cart_track_neutral_opaque.vtf": {
+"team": null,
+"w": 512,
+"h": 16,
+"hsize": 80
+},
+"materials/hud/cart_track_red.vtf": {
+"team": "red",
+"w": 512,
+"h": 16,
+"hsize": 80
+},
+"materials/hud/cart_track_red_opaque.vtf": {
+"team": "red",
+"w": 512,
+"h": 16,
+"hsize": 80
+},
+"materials/hud/objectives_flagpanel_briefcase.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/hud/objectives_flagpanel_compass_blue.vtf": {
+"team": "blu",
+"w": 128,
+"h": 128,
+"hsize": 80
+},
+"materials/hud/objectives_flagpanel_compass_blue_noArrow.vtf": {
+"team": "blu",
+"w": 128,
+"h": 128,
+"hsize": 80
+},
+"materials/hud/objectives_flagpanel_compass_red.vtf": {
+"team": "red",
+"w": 128,
+"h": 128,
+"hsize": 80
+},
+"materials/hud/objectives_flagpanel_compass_red_noArrow.vtf": {
+"team": "red",
+"w": 128,
+"h": 128,
+"hsize": 80
+},
+"materials/vgui/voice/icntlk_local.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/voice/icntlk_sv.vtf": {
+"team": null,
+"w": 32,
+"h": 32,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/arrow_down.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/arrow_down_red.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/arrow_up.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/arrow_up_red.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/asterisk.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/back_esc.vtf": {
+"team": null,
+"w": 512,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/blank.vtf": {
+"team": null,
+"w": 16,
+"h": 16,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/bp_arrow_left.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/bp_arrow_right.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/catalog.vtf": {
+"team": null,
+"w": 512,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/findgame_box.vtf": {
+"team": null,
+"w": 512,
+"h": 256,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/findgame_frame.vtf": {
+"team": null,
+"w": 256,
+"h": 256,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/hud_box.vtf": {
+"team": "red",
+"w": 256,
+"h": 128,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/hud_box_blu.vtf": {
+"team": "blu",
+"w": 256,
+"h": 128,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/hud_box_ring.vtf": {
+"team": null,
+"w": 256,
+"h": 128,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/icon_advoptions.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/icon_coach.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/icon_contracker.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/icon_mute.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/icon_options.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/icon_report.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/icon_vote.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/inspect_bg.vtf": {
+"team": null,
+"w": 256,
+"h": 256,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/keycap.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/logo.vtf": {
+"team": null,
+"w": 512,
+"h": 128,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/noti_frame.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/opt_chat_size.vtf": {
+"team": null,
+"w": 128,
+"h": 128,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/opt_crosshair_uber.vtf": {
+"team": null,
+"w": 128,
+"h": 128,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/opt_damage_numbers.vtf": {
+"team": null,
+"w": 128,
+"h": 128,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/opt_friends_list.vtf": {
+"team": null,
+"w": 128,
+"h": 128,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/opt_killstreak.vtf": {
+"team": null,
+"w": 128,
+"h": 128,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/opt_menu_bg.vtf": {
+"team": null,
+"w": 128,
+"h": 128,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/opt_payload_bubble.vtf": {
+"team": null,
+"w": 128,
+"h": 128,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/opt_team_status.vtf": {
+"team": null,
+"w": 128,
+"h": 128,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/panel_blu.vtf": {
+"team": "blu",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/panel_neutral.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/panel_red.vtf": {
+"team": "red",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/percent.vtf": {
+"team": null,
+"w": 16,
+"h": 16,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/plus.vtf": {
+"team": null,
+"w": 32,
+"h": 32,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/scroll_box.vtf": {
+"team": null,
+"w": 8,
+"h": 8,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/scroll_line.vtf": {
+"team": null,
+"w": 8,
+"h": 8,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/slot_red.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/slot_red_hover.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/slot_selected.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/slot_white.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/slot_white_hover.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/teamstatus_blu.vtf": {
+"team": "blu",
+"w": 256,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/teamstatus_red.vtf": {
+"team": "red",
+"w": 256,
+"h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/teamstatus_timer.vtf": {
+"team": null,
+"w": 128,
+"h": 64,
+"hsize": 80
+},
+"materials/voice/icntlk_local.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/voice/icntlk_sv.vtf": {
+"team": null,
+"w": 32,
+"h": 32,
+"hsize": 80
+},
+"materials/sprites/obj_icons/icon_obj_blu.vtf": {
+"team": "blu",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/sprites/obj_icons/icon_obj_blu_locked.vtf": {
+"team": "blu",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/sprites/obj_icons/icon_obj_neutral.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/sprites/obj_icons/icon_obj_neutral_locked.vtf": {
+"team": null,
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/sprites/obj_icons/icon_obj_red.vtf": {
+"team": "red",
+"w": 64,
+"h": 64,
+"hsize": 80
+},
+"materials/sprites/obj_icons/icon_obj_red_locked.vtf": {
+"team": "red",
+"w": 64,
+"h": 64,
+"hsize": 80
+}
+}
+}

@@ -20,14 +20,21 @@
         <button data-team="red" class="on">Red team</button>
         <button data-team="blu">Blu team</button>
       </div>
+      <div class="seg" id="modeSeg" role="group" aria-label="HUD mode">
+        <button data-mode="normal" class="on">Normal HUD</button>
+        <button data-mode="min">Minimal HUD</button>
+      </div>
       <div class="seg" id="aspectSeg" role="group" aria-label="Preview screen shape">
         <button data-aspect="16:9" class="on">16:9</button>
         <button data-aspect="16:10">16:10</button>
         <button data-aspect="4:3">4:3</button>
       </div>
+      <label class="check"><input type="checkbox" id="showBlocks"> Show movable parts</label>
     </div>
-    <div class="canvas-wrap"><canvas id="preview" aria-label="HUD preview"></canvas></div>
-    <p class="muted small">Preview of the in-game HUD. Close to the real thing, but TF2 draws text a little differently from a browser.</p>
+    <div class="canvas-wrap"><canvas id="preview" tabindex="0" aria-label="HUD preview. Drag parts of the HUD to move them; arrow keys nudge the selected part."></canvas></div>
+    <p class="muted small">Drag parts of the HUD to move them (arrow keys nudge the selected part, Shift + arrows by 10).
+      Minimal HUD is TF2's "Use minimal HUD" option (<code>cl_hud_minmode 1</code>): it has its own health and ammo positions.
+      The preview is close to the real thing, but TF2 draws text a little differently from a browser.</p>
   </section>
 
   <aside class="panel">
@@ -38,6 +45,12 @@
         <button data-format="4k">4K (3840×2160)</button>
       </div>
       <p class="muted small">4K uses stock-sized backpack item pictures, which fixes a black bar over graded items at 3840×2160.</p>
+    </details>
+
+    <details open>
+      <summary>Positions</summary>
+      <div id="positions"></div>
+      <button class="link" id="resetPositions">Reset all positions</button>
     </details>
 
     <details open>

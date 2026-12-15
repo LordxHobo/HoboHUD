@@ -64,3 +64,20 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .primary:disabled { opacity: .6; cursor: progress; }
 .progress { height: 6px; background: var(--band); border-radius: 3px; margin-top: 10px; overflow: hidden; }
 .progress .bar { height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+
+.check { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; margin-left: auto; }
+.check input { accent-color: var(--accent); }
+canvas { cursor: default; touch-action: none; }
+canvas.can-move { cursor: grab; }
+canvas.moving { cursor: grabbing; }
+.block-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.block-list button { background: var(--band); color: var(--text); border: 1px solid var(--line); border-radius: 14px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.block-list button.on { border-color: #ffd34d; color: #ffd34d; }
+.block-list button .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-left: 6px; vertical-align: middle; }
+.pos-edit { background: var(--band); border-radius: 6px; padding: 10px; }
+.pos-edit .title { font-weight: 600; }
+.pos-edit .hint { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+.pos-grid { display: grid; grid-template-columns: 18px 1fr 84px; gap: 6px 8px; align-items: center; }
+.pos-grid select, .pos-grid input { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 5px 6px; font: inherit; width: 100%; }
+.pos-grid input:disabled, .pos-grid select:disabled { opacity: .45; }
+.pos-edit .tf { color: var(--muted); font-size: 12px; margin-top: 6px; font-family: ui-monospace, monospace; }

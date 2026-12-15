@@ -9,6 +9,10 @@ as a ready-to-install zip. Everything happens in the browser: there is no server
   Colours are changed in the HUD's text files and in its images.
 - **Text sizes:** per group (health / ammo numbers, timer, killfeed, ...)
 - **Fonts:** upload your own heading and body fonts
+- **Positions:** drag the health / ammo boxes, item meter, killfeed, chat and the target / healer
+  pop-ups around the preview, or type X / Y. Positions count from the nearest edge or the centre,
+  so they hold on any screen shape. The minimal HUD (`cl_hud_minmode 1`) has its own health / ammo
+  positions: switch the preview to "Minimal HUD" to move those.
 
 ## Fonts
 hoboHUD's default fonts are not included:

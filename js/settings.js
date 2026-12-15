@@ -36,6 +36,8 @@ export function defaults() {
     format: 'regular',
     colours: Object.fromEntries(COLOURS.map(c => [c.id, c.def])),
     sizes: Object.fromEntries(SIZES.map(s => [s.id, 100])),
+    positions: {},
+    mode: 'normal',
   };
 }
 

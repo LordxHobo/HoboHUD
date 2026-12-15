@@ -1,39 +1,62 @@
 // Movable HUD blocks: where each one is, and how a move is written into the HUD's .res files.
 //
-// A position is { ax, x, ay, y }: ax / ay say which edge (or the centre) x / y count from, the way
-// TF2 writes them:  ax 'l' -> "12",  'c' -> "c-143",  'r' -> "r192"  (and the same for y, where
-// 'b' (bottom) is written "r...").  So a block keeps its place on any screen shape.
+// The page shows plain X / Y (from the top-left, in TF2 units). Behind that, a position is kept as
+// { ax, x, ay, y }: ax / ay say which edge (or the centre) x / y count from, the way TF2 writes
+// them:  'l' -> "12",  'c' -> "c-143",  'r' -> "r192"  ('t' / 'b' for y; bottom is "r...").
+// The anchor is picked from the third of the screen the block is in, so it keeps its place on any
+// screen shape.
+//
+// The normal HUD and TF2's minimal HUD (cl_hud_minmode 1) each have their own positions: the
+// minimal ones are written to the *_minmode keys.
 
 export const H = 480;
 
-// rect: size of the visible block in the preview (TF2 units). x / y: its default position.
-// targets: the panels in the HUD files that move with it.
-// mode: 'normal' (box HUD only), 'min' (TF2's minimal HUD only, written to the *_minmode keys), or both.
+// mode: 'normal' / 'min' for blocks that only exist in one HUD, absent for blocks in both.
+// w / h: the block's size in the preview. x / y: default position.
+// targets: the panels that move with it.  opt: only shown while that HUD option is on.
 export const BLOCKS = [
+  { id: 'topbar', label: 'Timer + team boxes', mode: 'normal', w: 364, h: 41, x: 'c-181', y: '2', topbar: true,
+    hint: 'Moves the KOTH timers too' },
+  { id: 'timer', label: 'Timer', mode: 'min', w: 66, h: 26, x: 'c-33', y: '17', topbar: true,
+    hint: 'The minimal HUD hides the team boxes. Moves the KOTH timers too' },
   { id: 'health', label: 'Health', mode: 'normal', w: 95, h: 41, x: 'c-143', y: '393',
     targets: [{ file: 'resource/ui/hudplayerhealth.res', block: 'HudPlayerHealth' }] },
   { id: 'ammo', label: 'Ammo', mode: 'normal', w: 95, h: 41, x: 'c48', y: '393',
     targets: [{ file: 'scripts/hudlayout.res', block: 'HudWeaponAmmo' }] },
-  // minimal HUD: health number right-aligned 14 left of the crosshair, ammo 14 right of it
   { id: 'minHealth', label: 'Health', mode: 'min', w: 60, h: 20, x: 'c-74', y: 'c-10',
-    targets: [{ file: 'resource/ui/hudplayerhealth.res', block: 'HudPlayerHealth', minmode: true }] },
+    targets: [{ file: 'resource/ui/hudplayerhealth.res', block: 'HudPlayerHealth' }] },
   { id: 'minAmmo', label: 'Ammo', mode: 'min', w: 52, h: 20, x: 'c14', y: 'c-10',
-    targets: [{ file: 'scripts/hudlayout.res', block: 'HudWeaponAmmo', minmode: true }] },
+    targets: [{ file: 'scripts/hudlayout.res', block: 'HudWeaponAmmo' }] },
   { id: 'meter', label: 'Item meter', hint: 'Charge meters for most weapons', w: 90, h: 30, x: 'c-45', y: '400',
-    meters: true },   // every huditemeffectmeter*.res that sits at the default spot
-  { id: 'killfeed', label: 'Killfeed', hint: 'In the left third, rows line up on the left', w: 180, h: 48, x: 'r192', y: '18',
-    killfeed: true, targets: [{ file: 'scripts/hudlayout.res', block: 'HudDeathNotice' }] },
+    meters: true },
+  { id: 'uber', label: 'Uber bar', opt: ['crosshair_uber', 'on'], hint: 'Medic: ubercharge bar by the crosshair',
+    w: 40, h: 2, x: 'c-20', y: 'c14',
+    targets: [{ file: 'resource/ui/hudmediccharge.res', block: 'HoboUberCrosshairBar' }] },
+  { id: 'killstreak', label: 'Killstreak', mode: 'normal', opt: ['killstreak', 'on'], hint: 'Killstreak count',
+    w: 34, h: 12, x: 'c-180', y: '407',
+    targets: [{ file: 'resource/ui/huditemeffectmeter_killstreak.res', block: 'HudItemEffectMeter' }] },
+  { id: 'killfeed', label: 'Killfeed', w: 180, h: 48, x: 'r192', y: '18', killfeed: true,
+    hint: 'In the left third its rows line up on the left (set by the normal HUD, used by both)',
+    targets: [{ file: 'scripts/hudlayout.res', block: 'HudDeathNotice' }] },
   { id: 'chat', label: 'Chat', w: 250, h: 134, x: '10', y: '250',
     targets: [{ file: 'resource/ui/basechat.res', block: 'HudChat', ypos: '250' }] },
-  { id: 'target', label: 'Target name', hint: 'Who you aim at. TF2 keeps it centred sideways', axes: 'y',
+  { id: 'target', label: 'Target name', axes: 'y', hint: 'Who you aim at. TF2 keeps it centred sideways',
     w: 132, h: 24, x: 'c-66', y: '252',
     targets: [{ file: 'scripts/hudlayout.res', block: 'CMainTargetID' }] },
-  { id: 'healer', label: 'Healer / Healing', hint: 'Medic pop-up. TF2 keeps it centred sideways', axes: 'y',
+  { id: 'healer', label: 'Healer / Healing', axes: 'y', hint: 'Medic pop-up. TF2 keeps it centred sideways',
     w: 132, h: 24, x: 'c-66', y: '294',
     targets: [{ file: 'scripts/hudlayout.res', block: 'CSecondaryTargetID' }] },
 ];
 export const byId = Object.fromEntries(BLOCKS.map(b => [b.id, b]));
-export const blocksFor = mode => BLOCKS.filter(b => !b.mode || b.mode === mode);
+
+// blocks shown for a HUD mode, given which HUD options are on
+export function blocksFor(mode, optOn = () => true) {
+  return BLOCKS.filter(b => (!b.mode || b.mode === mode) && (!b.opt || optOn(b.opt[0]) === b.opt[1]));
+}
+
+// the key a block's position is stored under: blocks in both HUDs keep one per mode
+export const keyOf = (b, mode) => (b.mode || mode !== 'min') ? b.id : `${b.id}@min`;
+const isMin = (b, mode) => b.mode === 'min' || (!b.mode && mode === 'min');
 
 // ---- position strings
 export function parse(s, axis) {
@@ -46,7 +69,6 @@ export function fmt(a, v) {
   v = Math.round(v);
   return a === 'c' ? `c${v}` : a === 'r' || a === 'b' ? `r${v}` : `${v}`;
 }
-// anchored value -> distance from the left / top edge, on a screen W (or H) wide
 export function toAbs(a, v, size) { return a === 'c' ? size / 2 + v : a === 'r' || a === 'b' ? size - v : v; }
 export function fromAbs(a, abs, size) { return a === 'c' ? abs - size / 2 : a === 'r' || a === 'b' ? size - abs : abs; }
 
@@ -54,32 +76,35 @@ export function defaultPos(b) {
   const x = parse(b.x, 'x'), y = parse(b.y, 'y');
   return { ax: x.a, x: x.v, ay: y.a, y: y.v };
 }
-export function posOf(state, b) { return (state.positions && state.positions[b.id]) || defaultPos(b); }
+export function posOf(state, b, mode) { return (state.positions && state.positions[keyOf(b, mode)]) || defaultPos(b); }
 
-// block rect (absolute) on a W x H screen
-export function rectOf(state, b, W) {
-  const p = posOf(state, b);
+export function rectOf(state, b, W, mode) {
+  const p = posOf(state, b, mode);
   return { x: toAbs(p.ax, p.x, W), y: toAbs(p.ay, p.y, H), w: b.w, h: b.h };
 }
 
-// the anchor a block gets after a drag: whichever third of the screen its centre is in
+// the anchors a block gets: whichever third of the screen its centre is in
 export function anchorsFor(x, y, w, h, W) {
   const cx = x + w / 2, cy = y + h / 2;
   return { ax: cx < W / 3 ? 'l' : cx > W * 2 / 3 ? 'r' : 'c', ay: cy < H / 3 ? 't' : cy > H * 2 / 3 ? 'b' : 'c' };
 }
 
-export function isMoved(state, id) {
-  const p = state.positions && state.positions[id];
-  if (!p) return false;
-  const d = defaultPos(byId[id]);
-  return p.ax !== d.ax || p.ay !== d.ay || Math.round(p.x) !== Math.round(d.x) || Math.round(p.y) !== Math.round(d.y);
+function same(p, d) {
+  return p.ax === d.ax && p.ay === d.ay && Math.round(p.x) === Math.round(d.x) && Math.round(p.y) === Math.round(d.y);
 }
+export function isMovedKey(state, key) {
+  const p = state.positions && state.positions[key];
+  if (!p) return false;
+  return !same(p, defaultPos(byId[key.split('@')[0]]));
+}
+export const isMoved = (state, b, mode) => isMovedKey(state, keyOf(b, mode));
 
-// ---------------------------------------------------------------- writing into the files
-function blockRange(text, name) {
-  const re = new RegExp(`"${name}"\\s*(?://[^\\n]*\\s*)*\\{`, 'i');
+// ---------------------------------------------------------------- reading / writing .res keys
+function blockRange(text, name, from = 0, to = text.length) {
+  const re = new RegExp(`"${name}"\\s*(?://[^\\n]*\\s*)*\\{`, 'gi');
+  re.lastIndex = from;
   const m = re.exec(text);
-  if (!m) return null;
+  if (!m || m.index >= to) return null;
   let i = m.index + m[0].length, depth = 1, inStr = false;
   for (; i < text.length && depth; i++) {
     const ch = text[i];
@@ -89,10 +114,19 @@ function blockRange(text, name) {
     else if (ch === '{') depth++;
     else if (ch === '}') depth--;
   }
-  return { open: m.index + m[0].length, close: i - 1 };   // inside: text[open .. close)
+  return { open: m.index + m[0].length, close: i - 1 };
 }
 
-// keys directly inside a block (not in its sub-blocks): [{ key, value, vStart, vEnd }]
+// a block, or a block inside a block: 'ObjectiveStatusTimePanel/if_match'
+function rangeOf(text, path) {
+  let r = { open: 0, close: text.length };
+  for (const part of path.split('/')) {
+    r = blockRange(text, part, r.open, r.close);
+    if (!r) return null;
+  }
+  return r;
+}
+
 function topKeys(text, r) {
   const out = [];
   const tok = /"([^"]*)"|\{|\}|\/\/[^\n]*/g;
@@ -111,15 +145,14 @@ function topKeys(text, r) {
 }
 
 export function getTopKey(text, block, key) {
-  const r = blockRange(text, block);
+  const r = rangeOf(text, block);
   if (!r) return null;
   const k = topKeys(text, r).find(e => e.key.toLowerCase() === key.toLowerCase());
   return k ? k.value : null;
 }
 
-// set "key" "value" directly inside a block (every copy of the key at that level); add it if missing
 export function setTopKey(text, block, key, value) {
-  const r = blockRange(text, block);
+  const r = rangeOf(text, block);
   if (!r) return text;
   const hits = topKeys(text, r).filter(e => e.key.toLowerCase() === key.toLowerCase());
   if (!hits.length) return text.slice(0, r.open) + `\n\t\t"${key}"\t\t"${value}"` + text.slice(r.open);
@@ -127,15 +160,18 @@ export function setTopKey(text, block, key, value) {
   return text;
 }
 
-const REF_W = 480 * 16 / 9;   // any width works: every offset below is kept in the block's own anchor
+const REF_W = 480 * 16 / 9;   // any width works: offsets stay in the block's own anchor
 
-// move one panel by the same amount its block moved, writing it in the block's new anchors
-function movePanel(text, t, b, pos, def) {
-  const kx = t.minmode ? 'xpos_minmode' : 'xpos', ky = t.minmode ? 'ypos_minmode' : 'ypos';
-  const oldX = getTopKey(text, t.block, kx) ?? t.xpos, oldY = getTopKey(text, t.block, ky) ?? t.ypos;
+// move a panel by as much as its block moved (block offset inside the panel stays the same)
+function movePanel(text, orig, t, b, pos, min) {
+  const def = defaultPos(b);
+  const kx = min ? 'xpos_minmode' : 'xpos', ky = min ? 'ypos_minmode' : 'ypos';
+  // the panel's default spot: its *_minmode keys in the minimal HUD if it has them
+  const oldX = (min && b.mode === 'min' ? getTopKey(orig, t.block, kx) : null) ?? getTopKey(orig, t.block, 'xpos') ?? t.xpos;
+  const oldY = (min && b.mode === 'min' ? getTopKey(orig, t.block, ky) : null) ?? getTopKey(orig, t.block, 'ypos') ?? t.ypos;
   if (oldX == null || oldY == null) return text;
   const px = parse(oldX, 'x'), py = parse(oldY, 'y');
-  const dX = toAbs(def.ax, def.x, REF_W) - toAbs(px.a, px.v, REF_W);     // block offset inside the panel
+  const dX = toAbs(def.ax, def.x, REF_W) - toAbs(px.a, px.v, REF_W);
   const dY = toAbs(def.ay, def.y, H) - toAbs(py.a, py.v, H);
   const nx = toAbs(pos.ax, pos.x, REF_W) - dX, ny = toAbs(pos.ay, pos.y, H) - dY;
   if (b.axes !== 'y') text = setTopKey(text, t.block, kx, fmt(pos.ax, fromAbs(pos.ax, nx, REF_W)));
@@ -143,37 +179,73 @@ function movePanel(text, t, b, pos, def) {
   return text;
 }
 
-const METER = /resource\/ui\/huditemeffectmeter[a-z_]*\.res$/i;
+// killfeed: 628-wide panel; rows hug its right edge (RightJustify 1) or its left edge
+function moveKillfeed(text, t, pos, min, leftRows) {
+  const b = byId.killfeed;
+  const wide = parseFloat(getTopKey(text, t.block, 'wide')) || 628;
+  const blockLeft = toAbs(pos.ax, pos.x, REF_W);
+  const panelLeft = leftRows ? blockLeft : blockLeft + b.w - wide;
+  text = setTopKey(text, t.block, min ? 'xpos_minmode' : 'xpos', fmt(pos.ax, fromAbs(pos.ax, panelLeft, REF_W)));
+  text = setTopKey(text, t.block, min ? 'ypos_minmode' : 'ypos', fmt(pos.ay, pos.y));
+  if (!min) text = setTopKey(text, t.block, 'RightJustify', leftRows ? '0' : '1');
+  return text;
+}
 
-// all position edits for one file
-export function applyPositions(path, text, state) {
-  for (const b of BLOCKS) {
-    if (!isMoved(state, b.id)) continue;
-    const pos = posOf(state, b), def = defaultPos(b);
-    if (b.meters) {
-      if (!METER.test(path) || /killstreak/i.test(path)) continue;
-      const x = getTopKey(text, 'HudItemEffectMeter', 'xpos'), y = getTopKey(text, 'HudItemEffectMeter', 'ypos');
-      if (x !== b.x || y !== b.y) continue;      // meters that sit elsewhere (heads, organs...) stay put
-      text = movePanel(text, { block: 'HudItemEffectMeter' }, b, pos, def);
-      continue;
+// timer + team boxes: the timer panel, the team strip and the KOTH timers shift together
+function moveTopBar(path, text, b, pos, min) {
+  const def = defaultPos(b);
+  const dx = Math.round(toAbs(pos.ax, pos.x, REF_W) - toAbs(def.ax, def.x, REF_W));
+  const dy = Math.round(toAbs(pos.ay, pos.y, H) - toAbs(def.ay, def.y, H));
+  const sfx = min ? '_minmode' : '';
+  const c = v => `c${v}`;
+  if (/resource\/ui\/hudmatchstatus\.res$/i.test(path)) {
+    text = setTopKey(text, 'ObjectiveStatusTimePanel', 'xpos' + sfx, c(-55 + dx));
+    text = setTopKey(text, 'ObjectiveStatusTimePanel', 'ypos' + sfx, `${dy}`);
+    text = setTopKey(text, 'ObjectiveStatusTimePanel/if_match', 'xpos' + sfx, c(-65 + dx));
+    text = setTopKey(text, 'ObjectiveStatusTimePanel/if_match', 'ypos' + sfx, `${dy}`);
+    if (!min) {
+      text = setTopKey(text, 'TeamStatus', 'xpos', `${dx}`);
+      text = setTopKey(text, 'TeamStatus', 'ypos', `${dy}`);
     }
-    for (const t of b.targets) {
-      if (!path.toLowerCase().endsWith(t.file.toLowerCase())) continue;
-      if (b.killfeed) text = moveKillfeed(text, t, pos);
-      else text = movePanel(text, t, b, pos, def);
-    }
+  }
+  if (/scripts\/hudlayout\.res$/i.test(path)) {
+    text = setTopKey(text, 'HudKothTimeStatus', 'xpos' + sfx, c(-100 + dx));
+    text = setTopKey(text, 'HudKothTimeStatus', 'ypos' + sfx, `${dy}`);
   }
   return text;
 }
 
-// killfeed panel is 628 wide; rows hug its right edge (RightJustify 1) or its left edge
-function moveKillfeed(text, t, pos) {
-  const b = byId.killfeed;
-  const wide = parseFloat(getTopKey(text, t.block, 'wide')) || 628;
-  const left = pos.ax === 'l';
-  const blockLeft = toAbs(pos.ax, pos.x, REF_W);
-  const panelLeft = left ? blockLeft : blockLeft + b.w - wide;
-  text = setTopKey(text, t.block, 'xpos', fmt(pos.ax, fromAbs(pos.ax, panelLeft, REF_W)));
-  text = setTopKey(text, t.block, 'ypos', fmt(pos.ay, pos.y));
-  return setTopKey(text, t.block, 'RightJustify', left ? '0' : '1');
+const METER = /resource\/ui\/huditemeffectmeter[a-z_]*\.res$/i;
+
+// all position edits for one file. A block that exists in both HUDs and was moved in either gets
+// both its normal and its minimal keys written, so moving it in one HUD doesn't move it in the other.
+export function applyPositions(path, text, state) {
+  const orig = text;
+  const leftRows = posOf(state, byId.killfeed, 'normal').ax === 'l';
+  for (const b of BLOCKS) {
+    if (b.id === 'timer') continue;                       // written together with 'topbar'
+    if (b.topbar) {                                       // same panels, normal + minimal keys
+      if (!isMoved(state, b, 'normal') && !isMoved(state, byId.timer, 'min')) continue;
+      text = moveTopBar(path, text, b, posOf(state, b, 'normal'), false);
+      text = moveTopBar(path, text, byId.timer, posOf(state, byId.timer, 'min'), true);
+      continue;
+    }
+    const modes = b.mode ? [b.mode] : ['normal', 'min'];
+    const moved = modes.some(m => isMoved(state, b, m));
+    if (!moved && !(b.killfeed && leftRows)) continue;
+    if (b.meters) {
+      if (!METER.test(path) || /killstreak/i.test(path)) continue;
+      // only meters at the default spot move (heads, organs... sit elsewhere)
+      if (getTopKey(orig, 'HudItemEffectMeter', 'xpos') !== b.x || getTopKey(orig, 'HudItemEffectMeter', 'ypos') !== b.y) continue;
+    }
+    for (const mode of modes) {
+      const pos = posOf(state, b, mode), min = isMin(b, mode);
+      if (b.meters) { text = movePanel(text, orig, { block: 'HudItemEffectMeter' }, b, pos, min); continue; }
+      for (const t of b.targets) {
+        if (!path.toLowerCase().endsWith(t.file.toLowerCase())) continue;
+        text = b.killfeed ? moveKillfeed(text, t, pos, min, leftRows) : movePanel(text, orig, t, b, pos, min);
+      }
+    }
+  }
+  return text;
 }

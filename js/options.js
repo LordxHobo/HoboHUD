@@ -5,13 +5,13 @@
 //   3. hobo_opt/<name>.res               hoboHUD's default
 
 export const LABELS = {
-  crosshair_uber:  { label: 'Uber bar by the crosshair', hint: 'Medic: a small ubercharge bar under the crosshair. Not shown in the preview', choices: { on: 'On', off: 'Off' } },
+  crosshair_uber:  { label: 'Uber bar by the crosshair', hint: 'Medic: a small ubercharge bar under the crosshair', choices: { on: 'On', off: 'Off' } },
   team_status:     { label: 'Team status bar', hint: 'Player boxes either side of the timer', choices: { on: 'On', off: 'Off' } },
-  killstreak:      { label: 'Killstreak counter', hint: 'Not shown in the preview', choices: { on: 'On', off: 'Off' } },
+  killstreak:      { label: 'Killstreak counter', hint: 'Normal HUD only', choices: { on: 'On', off: 'Off' } },
   payload_bubble:  { label: 'Payload cart bubble', hint: 'Not shown in the preview', choices: { on: 'On', off: 'Off' } },
   chat_size:       { label: 'Chat size', hint: 'Chat text size', choices: { small: 'Small', big: 'Big' } },
-  menu_bg:         { label: 'Main menu background', hint: 'Not shown in the preview', choices: { flat: 'Flat', day: 'Day', night: 'Night' } },
-  friends_list:    { label: 'Friends list', hint: 'On the main menu. Not shown in the preview', choices: { on: 'On', off: 'Off' } },
+  menu_bg:         { label: 'Main menu background', hint: 'See it in the Main menu view', choices: { flat: 'Flat', day: 'Day', night: 'Night' } },
+  friends_list:    { label: 'Friends list', hint: 'On the main menu', choices: { on: 'On', off: 'Off' } },
 };
 
 // options set together with another one, and not shown on their own

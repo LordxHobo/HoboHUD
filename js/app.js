@@ -1,10 +1,10 @@
 import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, defaults, hex2rgb } from './settings.js';
-import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k } from './patch.js';
+import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge } from './patch.js';
 import { recolourVtf } from './vtf.js';
 import { fontFamily } from './fontname.js';
 import { Preview } from './preview.js';
 import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js';
-import { BLOCKS, byId, blocksFor, H, posOf, defaultPos, toAbs, fromAbs, anchorsFor, fmt, isMoved, applyPositions } from './layout.js';
+import { BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js';
 
 const HUD = 'hud/hoboHUD/';
 const STORE = 'hobohud-customizer-v1';
@@ -23,17 +23,22 @@ function load() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (s) return { format: s.format || d.format, colours: { ...d.colours, ...s.colours }, sizes: { ...d.sizes, ...s.sizes },
-                    positions: s.positions || {}, mode: s.mode || 'normal', options: s.options || {} };
+                    positions: s.positions || {}, mode: s.mode || 'normal', options: s.options || {},
+                    videos: s.videos !== false };
   } catch { /* storage unavailable */ }
   return d;
 }
 function save() {
   try {
-    const { format, colours, sizes, positions, mode, options } = state;
-    localStorage.setItem(STORE, JSON.stringify({ format, colours, sizes, positions, mode, options }));
+    localStorage.setItem(STORE, JSON.stringify(shareable()));
   } catch { /* ignore */ }
 }
-const ui = { selected: null, showBlocks: false };
+// everything the page remembers / shares (not uploaded fonts)
+function shareable() {
+  const { format, colours, sizes, positions, mode, options, videos } = state;
+  return { format, colours, sizes, positions, mode, options, videos: videos !== false };
+}
+const ui = { selected: null, showBlocks: false, view: 'hud', hp: 'normal' };
 
 async function fetchBytes(path) {
   const r = await fetch(HUD + path);
@@ -53,6 +58,7 @@ function redraw() {
                    teamStatus: choiceOf(manifest, state.options, 'team_status') !== 'off',
                    chatTall: choiceOf(manifest, state.options, 'chat_font') === 'big' ? 14 : 11,
                    selected: ui.selected, showBlocks: ui.showBlocks,
+                   view: ui.view, hp: ui.hp, optOn, menuBg: optOn('menu_bg'),
                    fonts: { head: fonts.head && fonts.head.family, body: fonts.body && fonts.body.family } });
   });
 }
@@ -74,7 +80,13 @@ function setSeg(id, key, value) {
 
 function buildColours() {
   const box = $('#colours'); box.innerHTML = '';
+  let group = null;
   for (const c of COLOURS) {
+    if (c.group !== group) {
+      group = c.group;
+      const h = document.createElement('div'); h.className = 'group-head'; h.textContent = group;
+      box.appendChild(h);
+    }
     const row = document.createElement('div'); row.className = 'row';
     row.innerHTML = `<label for="col-${c.id}">${c.label}<span class="hint">${c.hint}</span></label>
                      <input type="color" id="col-${c.id}" value="${state.colours[c.id]}">`;
@@ -152,6 +164,7 @@ function buildFonts() {
 function buildOptions() {
   const box = $('#options'); box.innerHTML = '';
   const skip = hiddenOptions(manifest);
+  if (state.videos === false && state.options && state.options.menu_bg) delete state.options.menu_bg;
   for (const o of manifest.options) {
     if (skip.has(o.name)) continue;
     const L = LABELS[o.name] || { label: o.name, choices: {} };
@@ -159,31 +172,39 @@ function buildOptions() {
     const row = document.createElement('div'); row.className = 'opt-row';
     row.innerHTML = `<div>${L.label}${L.hint ? `<span class="hint">${L.hint}</span>` : ''}</div>
       <div class="seg" role="group" aria-label="${L.label}">${Object.keys(o.choices).map(c =>
-        `<button data-c="${c}" class="${c === cur ? 'on' : ''}">${L.choices[c] || c}</button>`).join('')}</div>`;
+        `<button data-c="${c}" class="${c === cur ? 'on' : ''}"${o.name === 'menu_bg' && c !== o.default && state.videos === false
+          ? ' disabled title="Needs the menu videos (Download section)"' : ''}>${L.choices[c] || c}</button>`).join('')}</div>`;
     row.querySelector('.seg').addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
       state.options = state.options || {};
       if (b.dataset.c === o.default) delete state.options[o.name]; else state.options[o.name] = b.dataset.c;
-      buildOptions(); changed();
+      buildOptions(); buildPositions(); changed();
     });
     box.appendChild(row);
   }
 }
 
 // ------------------------------------------------------------------ positions
-const ANCH_X = [['l', 'Left'], ['c', 'Centre'], ['r', 'Right']];
-const ANCH_Y = [['t', 'Top'], ['c', 'Centre'], ['b', 'Bottom']];
 const W = () => preview.W || 480 * 16 / 9;
+const MODE = () => state.mode || 'normal';
+const optOn = name => choiceOf(manifest, state.options, name);
 
-function setPos(id, p) {
+// store a block's spot from its top-left corner (absolute units); the anchors follow the screen third
+function placeAbs(b, x, y) {
+  const mode = MODE(), cur = posOf(state, b, mode);
+  [x, y] = [Math.max(0, Math.min(W() - b.w, x)), Math.max(0, Math.min(H - b.h, y))];
+  const a = anchorsFor(x, y, b.w, b.h, W());
+  const p = b.axes === 'y'
+    ? { ax: cur.ax, x: cur.x, ay: a.ay, y: Math.round(fromAbs(a.ay, y, H)) }
+    : { ax: a.ax, x: Math.round(fromAbs(a.ax, x, W())), ay: a.ay, y: Math.round(fromAbs(a.ay, y, H)) };
   state.positions = state.positions || {};
-  state.positions[id] = { ax: p.ax, x: Math.round(p.x), ay: p.ay, y: Math.round(p.y) };
-  if (!isMoved(state, id)) delete state.positions[id];
+  const key = keyOf(b, mode);
+  state.positions[key] = p;
+  if (!isMovedKey(state, key)) delete state.positions[key];
 }
-
-// keep a block on screen
-function clampAbs(b, x, y) {
-  return [Math.max(0, Math.min(W() - b.w, x)), Math.max(0, Math.min(H - b.h, y))];
+function absOf(b) {
+  const p = posOf(state, b, MODE());
+  return [toAbs(p.ax, p.x, W()), toAbs(p.ay, p.y, H)];
 }
 
 function select(id) { ui.selected = id; buildPositions(); redraw(); }
@@ -191,12 +212,12 @@ function select(id) { ui.selected = id; buildPositions(); redraw(); }
 function buildPositions() {
   const box = $('#positions'); box.innerHTML = '';
   const list = document.createElement('div'); list.className = 'block-list';
-  const blocks = blocksFor(state.mode || 'normal');
+  const blocks = blocksFor(MODE(), optOn);
   if (ui.selected && !blocks.find(b => b.id === ui.selected)) ui.selected = null;
   for (const b of blocks) {
     const btn = document.createElement('button');
     btn.className = b.id === ui.selected ? 'on' : '';
-    btn.innerHTML = b.label + (isMoved(state, b.id) ? '<span class="dot" title="Moved"></span>' : '');
+    btn.innerHTML = b.label + (isMoved(state, b, MODE()) ? '<span class="dot" title="Moved"></span>' : '');
     btn.addEventListener('click', () => select(b.id === ui.selected ? null : b.id));
     list.appendChild(btn);
   }
@@ -204,46 +225,30 @@ function buildPositions() {
   const b = ui.selected && byId[ui.selected];
   if (!b) {
     const p = document.createElement('p'); p.className = 'muted small';
-    p.textContent = 'Pick a part here or click it in the preview, then drag it or type a position.';
+    p.textContent = `Pick a part here or click it in the preview, then drag it or type a position. ` +
+      `These are the ${MODE() === 'min' ? 'minimal' : 'normal'} HUD's positions.`;
     box.appendChild(p); return;
   }
-  const p = posOf(state, b);
+  const [x, y] = absOf(b), p = posOf(state, b, MODE());
   const ed = document.createElement('div'); ed.className = 'pos-edit';
-  const opts = (list, v) => list.map(([k, n]) => `<option value="${k}"${k === v ? ' selected' : ''}>${n}</option>`).join('');
   ed.innerHTML = `
-    <div class="title">${b.label}${b.mode === 'min' ? ' (minimal HUD)' : ''}</div>
+    <div class="title">${b.label}${MODE() === 'min' ? ' (minimal HUD)' : ''}</div>
     ${b.hint ? `<div class="hint">${b.hint}</div>` : ''}
-    <div class="pos-grid">
-      <span>X</span><select id="pax" aria-label="X counts from"${b.axes === 'y' ? ' disabled' : ''}>${opts(ANCH_X, p.ax)}</select>
-      <input id="px" type="number" step="1" value="${Math.round(p.x)}" aria-label="X"${b.axes === 'y' ? ' disabled' : ''}>
-      <span>Y</span><select id="pay" aria-label="Y counts from">${opts(ANCH_Y, p.ay)}</select>
-      <input id="py" type="number" step="1" value="${Math.round(p.y)}" aria-label="Y">
+    <div class="pos-grid xy">
+      <label for="px">X</label><input id="px" type="number" step="1" value="${Math.round(x)}"${b.axes === 'y' ? ' disabled' : ''}>
+      <label for="py">Y</label><input id="py" type="number" step="1" value="${Math.round(y)}">
     </div>
     <div class="tf">xpos "${fmt(p.ax, p.x)}"  ypos "${fmt(p.ay, p.y)}"</div>
     <button class="link" id="resetOne">Reset ${b.label.toLowerCase()}</button>`;
   box.appendChild(ed);
   const upd = () => {
-    const cur = posOf(state, b);
-    let ax = ed.querySelector('#pax').value, ay = ed.querySelector('#pay').value;
-    let x = +ed.querySelector('#px').value, y = +ed.querySelector('#py').value;
-    // a new anchor keeps the block where it is
-    if (ax !== cur.ax) x = fromAbs(ax, toAbs(cur.ax, cur.x, W()), W());
-    if (ay !== cur.ay) y = fromAbs(ay, toAbs(cur.ay, cur.y, H), H);
-    setPos(b.id, { ax, x, ay, y });
+    placeAbs(b, +ed.querySelector('#px').value, +ed.querySelector('#py').value);
     changed(); buildPositions();
   };
-  ed.querySelectorAll('select, input').forEach(el => el.addEventListener('change', upd));
-  ed.querySelector('#resetOne').addEventListener('click', () => { delete state.positions[b.id]; changed(); buildPositions(); });
-}
-
-function moveBy(id, dx, dy, reanchor) {
-  const b = byId[id], p = posOf(state, b);
-  let x = toAbs(p.ax, p.x, W()), y = toAbs(p.ay, p.y, H);
-  if (b.axes === 'y') dx = 0;
-  [x, y] = clampAbs(b, x + dx, y + dy);
-  const a = reanchor ? anchorsFor(x, y, b.w, b.h, W()) : { ax: p.ax, ay: p.ay };
-  if (b.axes === 'y') a.ax = p.ax;
-  setPos(id, { ax: a.ax, x: b.axes === 'y' ? p.x : fromAbs(a.ax, x, W()), ay: a.ay, y: fromAbs(a.ay, y, H) });
+  ed.querySelectorAll('input').forEach(el => el.addEventListener('change', upd));
+  ed.querySelector('#resetOne').addEventListener('click', () => {
+    delete state.positions[keyOf(b, MODE())]; changed(); buildPositions();
+  });
 }
 
 function setupDrag() {
@@ -253,8 +258,8 @@ function setupDrag() {
     const [x, y] = preview.toUnits(e);
     const id = preview.hit(x, y);
     if (!id) { if (ui.selected) select(null); return; }
-    const b = byId[id], p = posOf(state, b);
-    drag = { id, sx: x, sy: y, ox: toAbs(p.ax, p.x, W()), oy: toAbs(p.ay, p.y, H) };
+    const [ox, oy] = absOf(byId[id]);
+    drag = { id, sx: x, sy: y, ox, oy };
     cv.setPointerCapture(e.pointerId);
     cv.classList.add('moving');
     if (ui.selected !== id) select(id);
@@ -267,12 +272,7 @@ function setupDrag() {
       if (id !== preview.hover) { preview.hover = id; cv.classList.toggle('can-move', !!id); redraw(); }
       return;
     }
-    const b = byId[drag.id], p = posOf(state, b);
-    let nx = Math.round(drag.ox + x - drag.sx), ny = Math.round(drag.oy + y - drag.sy);
-    [nx, ny] = clampAbs(b, b.axes === 'y' ? toAbs(p.ax, p.x, W()) : nx, ny);
-    const a = anchorsFor(nx, ny, b.w, b.h, W());
-    if (b.axes === 'y') a.ax = p.ax;
-    setPos(b.id, { ax: a.ax, x: b.axes === 'y' ? p.x : fromAbs(a.ax, nx, W()), ay: a.ay, y: fromAbs(a.ay, ny, H) });
+    placeAbs(byId[drag.id], Math.round(drag.ox + x - drag.sx), Math.round(drag.oy + y - drag.sy));
     redraw();
   });
   const end = () => { if (drag) { drag = null; cv.classList.remove('moving'); save(); buildPositions(); } };
@@ -281,14 +281,65 @@ function setupDrag() {
   cv.addEventListener('pointerleave', () => { if (!drag && preview.hover) { preview.hover = null; redraw(); } });
   cv.addEventListener('keydown', e => {
     if (!ui.selected) return;
+    if (e.key === 'Escape') { select(null); return; }
     const step = e.shiftKey ? 10 : 1;
     const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
-    if (e.key === 'Escape') { select(null); return; }
     if (!d) return;
     e.preventDefault();
-    moveBy(ui.selected, d[0], d[1], false);
+    const b = byId[ui.selected], [x, y] = absOf(b);
+    placeAbs(b, x + d[0], y + d[1]);
     changed(); buildPositions();
   });
+}
+
+// ------------------------------------------------------------------ sharing settings
+const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const dec = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))));
+
+function applyShared(o) {
+  const d = defaults();
+  state = { format: o.format || d.format, colours: { ...d.colours, ...o.colours }, sizes: { ...d.sizes, ...o.sizes },
+            positions: o.positions || {}, mode: o.mode || 'normal', options: o.options || {}, videos: o.videos !== false };
+  save();
+}
+function loadSharedLink() {
+  const m = /[#&]s=([A-Za-z0-9_-]+)/.exec(location.hash);
+  if (!m) return;
+  try {
+    applyShared(dec(m[1]));
+    history.replaceState(null, '', location.pathname + location.search);
+    ui.notice = 'Loaded the settings from the link you opened.';
+  } catch { ui.notice = 'That settings link looks broken, so your own settings were kept.'; }
+}
+function setupSharing() {
+  const note = $('#shareNote');
+  if (ui.notice) { note.textContent = ui.notice; note.closest('details').open = true; }
+  $('#shareLink').addEventListener('click', async () => {
+    const url = `${location.origin}${location.pathname}#s=${enc(shareable())}`;
+    try { await navigator.clipboard.writeText(url); note.textContent = 'Link copied. Uploaded fonts are not part of it.'; }
+    catch { prompt('Copy this link:', url); }
+  });
+  $('#shareSave').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(shareable(), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'hoboHUD-settings.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  });
+  $('#shareLoad').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      applyShared(JSON.parse(await f.text()));
+      rebuildAll(); note.textContent = `Loaded ${f.name}.`;
+    } catch { note.textContent = 'That file isn\'t a hoboHUD settings file.'; }
+    e.target.value = '';
+  });
+}
+function rebuildAll() {
+  setSeg('#formatSeg', 'format', state.format);
+  setSeg('#modeSeg', 'mode', state.mode || 'normal');
+  $('#videos').checked = state.videos !== false;
+  buildColours(); buildSizes(); buildPositions(); buildOptions(); redraw();
 }
 
 // ------------------------------------------------------------------ the zip
@@ -309,12 +360,14 @@ function patchText(path, text) {
     }
   }
   if (state.format === '4k' && /resource\/ui\/econ\/backpackpanel\.res$/i.test(path)) text = backpack4k(text);
+  text = lowHealthAndCharge(path, text, c);
   text = applyPositions(path, text, state);
   text = insertBases(path, text, zipOptions.bases);
   return text;
 }
 
 let zipOptions = { files: {}, bases: [] };
+const VIDEO = /\/menu_bg_(day|night)_[lr]\.vtf$/i;
 
 async function download() {
   const btn = $('#download'), bar = $('.progress'), fill = $('.progress .bar'), status = $('#status');
@@ -322,9 +375,10 @@ async function download() {
   try {
     const zip = new JSZip();
     const root = zip.folder('hoboHUD');
-    const total = manifest.files.reduce((a, [, s]) => a + s, 0);
+    const total = manifest.files.filter(([p]) => state.videos !== false || !VIDEO.test(p)).reduce((a, [, s]) => a + s, 0);
     let done = 0;
-    const queue = manifest.files.slice();
+    const noVideos = state.videos === false;
+    const queue = manifest.files.filter(([p]) => !(noVideos && VIDEO.test(p)));
     zipOptions = optionEdits(manifest, state.options);
     for (const [path, text] of Object.entries(zipOptions.files)) root.file(path, text);
     status.textContent = 'Downloading hoboHUD files...';
@@ -368,6 +422,7 @@ async function download() {
 // ------------------------------------------------------------------ start
 async function start() {
   manifest = await (await fetch('hud/manifest.json')).json();
+  loadSharedLink();
   $('#version').textContent = `hoboHUD ${manifest.version}`;
   talls = fontTalls(decodeText(await fetchBytes('resource/clientscheme.res')).text);
 
@@ -375,7 +430,7 @@ async function start() {
   await preview.load();
 
   seg('#teamSeg', 'team', t => { preview.team = t; redraw(); });
-  seg('#aspectSeg', 'aspect', a => { const [w, h] = a.split(':'); preview.aspect = w / h; redraw(); });
+  seg('#aspectSeg', 'aspect', a => { const [w, h] = a.split(':'); preview.aspect = w / h; preview.W = 480 * preview.aspect; buildPositions(); redraw(); });
   seg('#formatSeg', 'format', f => { state.format = f; save(); });
   seg('#modeSeg', 'mode', m => { state.mode = m; save(); buildPositions(); redraw(); });
   setSeg('#modeSeg', 'mode', state.mode || 'normal');
@@ -388,6 +443,16 @@ async function start() {
   $('#resetColours').addEventListener('click', () => { state.colours = defaults().colours; buildColours(); changed(); });
   $('#resetSizes').addEventListener('click', () => { state.sizes = defaults().sizes; buildSizes(); changed(); });
   $('#download').addEventListener('click', download);
+  seg('#viewSeg', 'view', v => {
+    ui.view = v; ui.selected = null;
+    document.querySelectorAll('.hud-only').forEach(el => { el.hidden = v !== 'hud'; });
+    buildPositions(); redraw();
+  });
+  seg('#hpSeg', 'hp', h => { ui.hp = h; redraw(); });
+  const vid = $('#videos');
+  vid.checked = state.videos !== false;
+  vid.addEventListener('change', () => { state.videos = vid.checked; buildOptions(); changed(); });
+  setupSharing();
   window.addEventListener('resize', redraw);
   redraw();
 }

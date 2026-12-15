@@ -1,13 +1,17 @@
 // What the customizer can change, with hoboHUD's own values as the defaults.
 
 export const COLOURS = [
-  { id: 'accent',  label: 'Accent',       hint: 'Outlines, buttons, highlights, logo', def: '#d84040' },
-  { id: 'text',    label: 'Text',         hint: 'Most text and numbers',               def: '#ffffff' },
-  { id: 'dim',     label: 'Dim text',     hint: 'Greyed-out text and lines',          def: '#68645f' },
-  { id: 'panel',   label: 'Panels',       hint: 'Dark box and menu backgrounds',      def: '#36322d' },
-  { id: 'outline', label: 'Box outlines', hint: 'Cream frame round the HUD boxes',     def: '#ece3cb' },
-  { id: 'red',     label: 'Red team',     hint: 'Health / ammo box, team box, killfeed names', def: '#d84040' },
-  { id: 'blu',     label: 'Blu team',     hint: 'Health / ammo box, team box, killfeed names', def: '#588098' },
+  { id: 'accent',  group: 'Main', label: 'Accent',       hint: 'Outlines, buttons, highlights, logo', def: '#d84040' },
+  { id: 'text',    group: 'Main', label: 'Text',         hint: 'Most text and numbers',               def: '#ffffff' },
+  { id: 'dim',     group: 'Main', label: 'Dim text',     hint: 'Greyed-out text and lines',          def: '#68645f' },
+  { id: 'panel',   group: 'Main', label: 'Panels',       hint: 'Dark box and menu backgrounds',      def: '#36322d' },
+  { id: 'outline', group: 'Main', label: 'Box outlines', hint: 'Cream frame round the HUD boxes',     def: '#ece3cb' },
+  { id: 'red',     group: 'Teams', label: 'Red team',    hint: 'Health / ammo box, team box, killfeed names', def: '#d84040' },
+  { id: 'blu',     group: 'Teams', label: 'Blu team',    hint: 'Health / ammo box, team box, killfeed names', def: '#588098' },
+  { id: 'overheal', group: 'Health & charge', label: 'Overheal',   hint: 'Health number when overhealed',        def: '#96cdff' },
+  { id: 'lowhp',   group: 'Health & charge', label: 'Low health',  hint: 'Health number flash when low',         def: '#d84040' },
+  { id: 'heal',    group: 'Health & charge', label: 'Heal numbers', hint: '+ numbers when you get healed',       def: '#82d26e' },
+  { id: 'charge',  group: 'Health & charge', label: 'Charge bars', hint: 'Ubercharge, sticky / Huntsman charge', def: '#ffffff' },
 ];
 
 // Text groups: every font in the group is scaled by the same percentage.
@@ -63,6 +67,9 @@ export function literalMap(c) {
     '22 20 18': panel.map(v => v * 0.4),            // menu shade
     '104 100 97': hex2rgb(c.dim),
     '236 227 203': hex2rgb(c.outline),
+    '150 205 255': hex2rgb(c.overheal),
+    '120 190 255': mix(hex2rgb(c.overheal), [0, 40, 255], 0.12),   // minimal HUD overheal, a touch deeper
+    '130 210 110': hex2rgb(c.heal),
   };
   for (const k in m) m[k] = m[k].map(v => Math.round(Math.max(0, Math.min(255, v))));
   return m;

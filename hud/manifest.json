@@ -1,9 +1,9 @@
 {
-"version": "v1.1.9",
+"version": "v1.2.0",
 "files": [
 [
 "CHANGELOG.md",
-49611
+49834
 ],
 [
 "README.md",
@@ -1539,7 +1539,7 @@
 ],
 [
 "resource/ui/hudmediccharge.res",
-4286
+4316
 ],
 [
 "resource/ui/hudobjectiveflagpanel.res",
@@ -1711,7 +1711,7 @@
 ],
 [
 "scripts/hudlayout.res",
-21206
+21201
 ]
 ],
 "textures": {

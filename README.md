@@ -9,12 +9,16 @@ as a ready-to-install zip. Everything happens in the browser: there is no server
   Colours are changed in the HUD's text files and in its images.
 - **Text sizes:** per group (health / ammo numbers, timer, killfeed, ...)
 - **Fonts:** upload your own heading and body fonts
+- **More colours:** overheal, low-health flash, heal numbers, charge bars
+- **Main menu preview:** flat / day / night background, friends list
+- **Sharing:** copy a link or save / load a settings file
+- **Smaller download:** leave out the day / night menu videos (about 120 MB)
 - **HUD options:** the in-game HUD Options (team status bar, chat size, main menu background, ...)
   as the HUD's starting choices. Anything picked in game later still wins.
-- **Positions:** drag the health / ammo boxes, item meter, killfeed, chat and the target / healer
-  pop-ups around the preview, or type X / Y. Positions count from the nearest edge or the centre,
-  so they hold on any screen shape. The minimal HUD (`cl_hud_minmode 1`) has its own health / ammo
-  positions: switch the preview to "Minimal HUD" to move those.
+- **Positions:** drag the timer + team boxes, health / ammo, item meter, uber bar, killstreak count,
+  killfeed, chat and the target / healer pop-ups around the preview, or type X / Y. Positions are
+  saved from the nearest edge or the centre, so they hold on any screen shape. The normal HUD and
+  TF2's minimal HUD (`cl_hud_minmode 1`) each have their own positions.
 
 ## Fonts
 hoboHUD's default fonts are not included:

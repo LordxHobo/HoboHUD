@@ -1,6 +1,6 @@
 // Text edits on hoboHUD's .res / .txt files.
 
-import { literalMap, SIZES } from './settings.js';
+import { literalMap, SIZES, hex2rgb } from './settings.js';
 
 // ---- text in / out (TF2 files are UTF-8, a few stock copies are UTF-16 with a BOM)
 export function decodeText(buf) {
@@ -91,4 +91,18 @@ export function backpack4k(text) {
     .replace(/("model_ypos"\s+")4(")/, '$16$2')
     .replace(/("model_wide"\s+")58(")/, '$150$2')
     .replace(/("model_tall"\s+")41(")/, '$135$2');
+}
+
+// low-health flash (hudanimations) and charge bars use named colours shared with other things:
+// only those lines are changed
+export function lowHealthAndCharge(path, text, colours) {
+  if (/scripts\/hudanimations_tf\.txt$/i.test(path) && colours.lowhp !== '#d84040') {
+    const rgb = hex2rgb(colours.lowhp).join(' ') + ' 255';
+    text = text.replace(/(Animate\s+(?:HoboMiniHealth|PlayerStatusHealthValue)\s+FgColor\s+)"HoboRed"/g, `$1"${rgb}"`);
+  }
+  if (/resource\/ui\/(hudmediccharge|huddemomancharge|hudbowcharge)\.res$/i.test(path) && colours.charge !== '#ffffff') {
+    const rgb = hex2rgb(colours.charge).join(' ') + ' 255';
+    text = text.replace(/("fgcolor_override"\s+")HoboWhite(")/g, `$1${rgb}$2`);
+  }
+  return text;
 }

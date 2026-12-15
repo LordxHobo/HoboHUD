@@ -7,7 +7,8 @@ import { BLOCKS, blocksFor, rectOf } from './layout.js';
 
 const TEX = 'materials/vgui/replay/thumbnails/hobohud/';
 const NEEDED = ['hud_box', 'hud_box_blu', 'teamstatus_timer', 'teamstatus_red', 'teamstatus_blu',
-                'panel_red', 'panel_blu'];
+                'panel_red', 'panel_blu', 'logo', 'icon_options', 'icon_advoptions', 'icon_contracker',
+                'findgame_box'];
 const FALLBACK = '"Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive';
 
 export class Preview {
@@ -29,6 +30,8 @@ export class Preview {
     const bg = new Image();
     const bgReady = new Promise(res => { bg.onload = res; bg.onerror = res; });
     bg.src = 'img/preview_bg.jpg';
+    this.menuBg = {};
+    for (const t of ['day', 'night']) { const im = new Image(); im.src = `img/menu_${t}.jpg`; this.menuBg[t] = im; }
     await Promise.all(NEEDED.map(async n => { this.raw[n] = await this.fetchBytes(TEX + n + '.vtf'); }));
     await bgReady;
     this.bg = bg.naturalWidth ? bg : null;
@@ -63,7 +66,9 @@ export class Preview {
     g.imageSmoothingQuality = 'high';
     this.W = W; this.H = H; this.scale = scale;
     this.mini = state.mode === 'min';
-    this.blocks = blocksFor(this.mini ? 'min' : 'normal');
+    this.modeName = this.mini ? 'min' : 'normal';
+    if (state.view === 'menu') { this.blocks = []; this.rects = {}; this.menu(g, W, H); return; }
+    this.blocks = blocksFor(this.modeName, state.optOn);
     this.rects = Object.fromEntries(BLOCKS.map(b => [b.id, this.rect(b)]));
 
     this.scene(g, W, H);
@@ -75,12 +80,15 @@ export class Preview {
     this.crosshair(g, W, H);
     if (this.mini) this.miniNumbers(g); else this.healthAmmo(g, W);
     this.meter(g);
+    if (state.optOn('crosshair_uber') === 'on') this.uberBar(g);
+    if (!this.mini && state.optOn('killstreak') === 'on') this.killstreak(g);
+    this.healNumber(g);
     this.overlay(g);
   }
 
   // block rect on this screen; target / healer stay centred sideways
   rect(b) {
-    const r = rectOf(this.state, b, this.W);
+    const r = rectOf(this.state, b, this.W, this.modeName);
     if (b.axes === 'y') r.x = this.W / 2 - b.w / 2;
     return r;
   }
@@ -168,21 +176,25 @@ export class Preview {
 
   // timer + team boxes (hudmatchstatus.res / hudobjectivetimepanel.res)
   topBar(g) {
-    if (this.mini || !this.state.teamStatus) {    // minimal HUD (or the option) hides the team boxes
-      this.img(g, 'teamstatus_timer', this.c(-33), 17, 66, 26);
-      this.text(g, '4:20', 'body', 'HoboTimer', this.col('text'), this.c(-33), 18, 66, 26);
+    if (this.mini) {    // minimal HUD hides the team boxes; the timer stays
+      const t = this.rects.timer;
+      this.img(g, 'teamstatus_timer', t.x, t.y, t.w, t.h);
+      this.text(g, '4:20', 'body', 'HoboTimer', this.col('text'), t.x, t.y + 1, t.w, t.h);
       return;
     }
-    this.img(g, 'teamstatus_blu', this.c(-181), 2, 139, 26);
-    this.img(g, 'teamstatus_red', this.c(44), 2, 139, 26);
-    // player slots in the team boxes
-    g.fillStyle = 'rgba(0,0,0,.28)';
-    for (let i = 0; i < 6; i++) {
-      g.fillRect(this.c(-60 - i * 20), 7, 16, 16);
-      g.fillRect(this.c(48 + 4 + i * 20), 7, 16, 16);
+    const R = this.rects.topbar, ox = R.x + 181 - this.W / 2, oy = R.y - 2;   // shift from the default spot
+    const tx = this.c(-33) + ox, ty = 17 + oy;
+    if (this.state.teamStatus) {
+      this.img(g, 'teamstatus_blu', this.c(-181) + ox, 2 + oy, 139, 26);
+      this.img(g, 'teamstatus_red', this.c(44) + ox, 2 + oy, 139, 26);
+      g.fillStyle = 'rgba(0,0,0,.28)';
+      for (let i = 0; i < 6; i++) {
+        g.fillRect(this.c(-60 - i * 20) + ox, 7 + oy, 16, 16);
+        g.fillRect(this.c(52 + i * 20) + ox, 7 + oy, 16, 16);
+      }
     }
-    this.img(g, 'teamstatus_timer', this.c(-33), 17, 66, 26);
-    this.text(g, '4:20', 'body', 'HoboTimer', this.col('text'), this.c(-33), 18, 66, 26);
+    this.img(g, 'teamstatus_timer', tx, ty, 66, 26);
+    this.text(g, '4:20', 'body', 'HoboTimer', this.col('text'), tx, ty + 1, 66, 26);
   }
 
   // killfeed (hudlayout.res HudDeathNotice): right-aligned rows from y 18, 14 tall, 3 apart
@@ -254,7 +266,7 @@ export class Preview {
     const box = this.team === 'red' ? 'hud_box' : 'hud_box_blu';
     const h = this.rects.health, a = this.rects.ammo;
     this.img(g, box, h.x, h.y, h.w, h.h);
-    this.text(g, '150', 'head', 'HoboHuge', this.col('text'), h.x, h.y, h.w, h.h);
+    this.text(g, this.hpText(), 'head', 'HoboHuge', this.hpColour(), h.x, h.y, h.w, h.h);
     this.img(g, box, a.x, a.y, a.w, a.h);
     this.text(g, '6', 'head', 'HoboHuge', this.col('text'), a.x, a.y, 66, a.h);
     this.text(g, '32', 'head', 'HoboM', this.col('text'), a.x + 62, a.y + 20, 30, 18);
@@ -265,11 +277,80 @@ export class Preview {
     const h = this.rects.minHealth, a = this.rects.minAmmo;
     g.save();
     g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowOffsetX = 1; g.shadowOffsetY = 1; g.shadowBlur = 0;
-    this.text(g, '150', 'head', 'HoboMini', this.col('text'), h.x, h.y, h.w, h.h, 'right');
+    this.text(g, this.hpText(), 'head', 'HoboMini', this.hpColour(), h.x, h.y, h.w, h.h, 'right');
     this.text(g, '6', 'head', 'HoboMini', this.col('text'), a.x, a.y, 30, a.h, 'left');
     this.text(g, '32', 'head', 'HoboMiniS', this.col('text'), a.x + 22, a.y + 2, 30, a.h, 'left');
     g.restore();
   }
+
+  hpText() { return { over: '185', low: '38' }[this.state.hp] || '150'; }
+  hpColour() { return this.state.hp === 'over' ? this.col('overheal') : this.state.hp === 'low' ? this.col('lowhp') : this.col('text'); }
+
+  // Medic's ubercharge bar by the crosshair (filled part only)
+  uberBar(g) {
+    const R = this.rects.uber;
+    g.fillStyle = this.col('charge');
+    g.fillRect(R.x, R.y, R.w * 0.65, R.h);
+  }
+
+  // killstreak count (huditemeffectmeter_killstreak.res), right-aligned
+  killstreak(g) {
+    const R = this.rects.killstreak;
+    this.text(g, '7', 'head', 'HoboXS', this.col('text'), R.x, R.y, R.w, R.h, 'right');
+  }
+
+  // a heal number floating over you
+  healNumber(g) {
+    const t = this.rects.target;
+    this.text(g, '+27', 'body', 'HoboDmg', this.col('heal'), t.x + t.w - 6, t.y - 26, 40, 18, 'left');
+  }
+
+  // ---------------------------------------------------------------- main menu
+  menu(g, W, H) {
+    const bgName = this.state.menuBg;
+    const im = this.menuBg[bgName];
+    const video = bgName !== 'flat';
+    if (video && im && im.complete && im.naturalWidth) {
+      const ir = im.naturalWidth / im.naturalHeight, sr = W / H;
+      let sw = im.naturalWidth, sh = im.naturalHeight, sx = 0, sy = 0;
+      if (ir > sr) { sw = sh * sr; sx = (im.naturalWidth - sw) / 2; } else { sh = sw / sr; sy = (im.naturalHeight - sh) / 2; }
+      g.drawImage(im, sx, sy, sw, sh, 0, 0, W, H);
+    } else {
+      g.fillStyle = this.col('panel'); g.fillRect(0, 0, W, H);
+    }
+    const head = (s, x, y, w, h, align = 'left', name = 'HoboXL', col = this.col('text')) =>
+      this.text(g, this.state.fonts.head ? s : s.toUpperCase(), 'head', name, col, x, y, w, h, align);
+    // top-left chat, left buttons
+    head('chat', 11, 6, 120, 24);
+    ['create', 'servers', 'inventory'].forEach((b, i) => head(b, 11, 201 + i * 27, 160, 24));
+    // logo with Store / Quit: centred mid-screen (flat) or just above the footer (video)
+    const logoY = video ? 431 : 221, sqY = video ? 392 : 266;
+    this.img(g, 'logo', this.c(-105), logoY, 210, 38);
+    head('store', this.c(-105), sqY, 90, 24);
+    head('quit', this.c(17), sqY, 88, 24);
+    // footer
+    g.fillStyle = this.col('panel'); g.fillRect(0, 421, W, 62);
+    g.fillStyle = this.col('accent'); g.fillRect(0, 420, W, 1);
+    if (video) this.img(g, 'logo', this.c(-105), logoY, 210, 38);
+    ['icon_options', 'icon_advoptions', 'icon_contracker'].forEach((n, i) => this.img(g, n, 8 + i * 37, 437, 28, 28));
+    head('hud options', W - 211, 439, 200, 24, 'right');
+    // find a game (top right) and the party slots
+    const fx = W - 181, fy = 17;
+    g.strokeStyle = this.col('accent'); g.lineWidth = 1.2; g.strokeRect(fx, fy, 145, 23);
+    head('find game', fx, fy, 145, 23, 'center', 'HoboL');
+    g.fillStyle = this.col('accent'); g.fillRect(fx + 147, fy, 23, 23);
+    this.text(g, 'X', 'head', 'HoboL', this.col('text'), fx + 147, fy, 23, 23);
+    g.strokeStyle = this.rgba(this.col('dim'), 1); g.lineWidth = 0.8;
+    for (let i = 0; i < 6; i++) g.strokeRect(W - 499 + i * 24.5, 17, 21, 21);
+    if (!this.friendsOff()) {
+      g.fillStyle = this.rgba(this.col('panel'), 0.85);
+      g.fillRect(W - 221, 184, 210, 112);
+      this.text(g, 'Friends', 'head', 'HoboS', this.col('dim'), W - 215, 188, 100, 10, 'left');
+      ['Scout main', 'Lord Hobo!', 'Engie'].forEach((n, i) =>
+        this.text(g, n, 'body', 'HoboBody', this.col('text'), W - 215, 202 + i * 16, 190, 14, 'left'));
+    }
+  }
+  friendsOff() { return this.state.optOn('friends_list') === 'off'; }
 
   // item meter (huditemeffectmeter.res): label on top, thin bar under it
   meter(g) {

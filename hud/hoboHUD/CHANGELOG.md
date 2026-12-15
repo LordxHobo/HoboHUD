@@ -1,5 +1,8 @@
 # hoboHUD changelog
 
+## v1.2.0
+- The Medic uber panel now covers the whole screen, with every part in the same place as before. This lets the customizer site move the uber bar by the crosshair anywhere (TF2 cuts off anything outside a panel).
+
 ## v1.1.9
 - HUD Options: picking the default choice in game (e.g. Team status "On") now saves it like any other choice, so it also beats a starting choice made on the customizer site.
 

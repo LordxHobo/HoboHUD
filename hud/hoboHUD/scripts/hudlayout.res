@@ -62,10 +62,10 @@
 		"fieldName"		"HudMedicCharge"
 		"visible"		"1"
 		"enabled"		"1"
-		"xpos"		"c-48"
-		"ypos"		"c14"
-		"wide"		"96"
-		"tall"		"180"
+		"xpos"		"0"
+		"ypos"		"0"
+		"wide"		"f0"
+		"tall"		"480"
 	}
 	"HudDemomanCharge"
 	{

@@ -16,11 +16,20 @@
 <main class="layout">
   <section class="stage">
     <div class="stage-bar">
-      <div class="seg" id="teamSeg" role="group" aria-label="Preview team">
+      <div class="seg" id="viewSeg" role="group" aria-label="Preview">
+        <button data-view="hud" class="on">In game</button>
+        <button data-view="menu">Main menu</button>
+      </div>
+      <div class="seg hud-only" id="teamSeg" role="group" aria-label="Preview team">
         <button data-team="red" class="on">Red team</button>
         <button data-team="blu">Blu team</button>
       </div>
-      <div class="seg" id="modeSeg" role="group" aria-label="HUD mode">
+      <div class="seg hud-only" id="hpSeg" role="group" aria-label="Preview health">
+        <button data-hp="normal" class="on">150 HP</button>
+        <button data-hp="over">Overheal</button>
+        <button data-hp="low">Low</button>
+      </div>
+      <div class="seg hud-only" id="modeSeg" role="group" aria-label="HUD mode">
         <button data-mode="normal" class="on">Normal HUD</button>
         <button data-mode="min">Minimal HUD</button>
       </div>
@@ -29,7 +38,7 @@
         <button data-aspect="16:10">16:10</button>
         <button data-aspect="4:3">4:3</button>
       </div>
-      <label class="check"><input type="checkbox" id="showBlocks"> Show movable parts</label>
+      <label class="check hud-only"><input type="checkbox" id="showBlocks"> Show movable parts</label>
     </div>
     <div class="canvas-wrap"><canvas id="preview" tabindex="0" aria-label="HUD preview. Drag parts of the HUD to move them; arrow keys nudge the selected part."></canvas></div>
     <p class="muted small">Drag parts of the HUD to move them (arrow keys nudge the selected part, Shift + arrows by 10).
@@ -76,7 +85,21 @@
       <div id="fonts"></div>
     </details>
 
+    <details>
+      <summary>Share settings</summary>
+      <p class="muted small">Your settings stay in this browser. To use them elsewhere or give them to a friend, share a link or a settings file. Uploaded fonts aren't included.</p>
+      <div class="share-row">
+        <button class="btn" id="shareLink">Copy share link</button>
+        <button class="btn" id="shareSave">Save settings file</button>
+        <label class="btn" for="shareLoad">Load settings file</label>
+        <input type="file" id="shareLoad" accept=".json,application/json" hidden>
+      </div>
+      <p id="shareNote" class="muted small" aria-live="polite"></p>
+    </details>
+
     <div class="download">
+      <label class="check videos"><input type="checkbox" id="videos" checked> Include the day / night menu videos (about 120 MB)</label>
+      <p class="muted small">Without them the download is much smaller, and the main menu background stays flat.</p>
       <button id="download" class="primary">Download hoboHUD.zip</button>
       <div class="progress" hidden><div class="bar"></div></div>
       <p id="status" class="muted small" aria-live="polite"></p>

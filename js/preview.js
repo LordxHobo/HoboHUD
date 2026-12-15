@@ -1,14 +1,14 @@
 // Live preview of the in-game HUD, drawn in TF2's units: 480 tall, width by screen shape.
 // Positions come from hoboHUD's .res files (hudlayout.res and the element files).
 
-import { recolourVtf, vtfToCanvas } from './vtf.js';
-import { hex2rgb, mix, rgb2hex } from './settings.js';
-import { BLOCKS, blocksFor, rectOf } from './layout.js';
+import { recolourVtf, vtfToCanvas } from './vtf.js?v=05e35b6ead';
+import { hex2rgb, mix, rgb2hex } from './settings.js?v=05e35b6ead';
+import { BLOCKS, blocksFor, rectOf } from './layout.js?v=05e35b6ead';
 
 const TEX = 'materials/vgui/replay/thumbnails/hobohud/';
 const NEEDED = ['hud_box', 'hud_box_blu', 'teamstatus_timer', 'teamstatus_red', 'teamstatus_blu',
                 'panel_red', 'panel_blu', 'logo', 'icon_options', 'icon_advoptions', 'icon_contracker',
-                'findgame_box'];
+                'findgame_box', 'icon_report', 'icon_vote', 'icon_mute', 'icon_coach'];
 const FALLBACK = 'sans-serif';
 // Cute Pixel (bundled): 1024 em, Windows ascent 768 / descent 256
 const CUTE = { family: 'hobo-cutepixel', upem: 1024, asc: 768, desc: 256 };
@@ -31,15 +31,15 @@ export class Preview {
   async load() {
     const bg = new Image();
     const bgReady = new Promise(res => { bg.onload = res; bg.onerror = res; });
-    bg.src = 'img/preview_bg.jpg';
+    bg.src = 'img/preview_bg.jpg?v=05e35b6ead';
     this.menuBg = {};
-    for (const t of ['day', 'night']) { const im = new Image(); im.src = `img/menu_${t}.jpg`; this.menuBg[t] = im; }
+    for (const t of ['day', 'night']) { const im = new Image(); im.src = `img/menu_${t}.jpg?v=05e35b6ead`; this.menuBg[t] = im; }
     // fonts: Cute Pixel (body), Tiny5 drawn at Daydream's measured sizes (headings)
-    const cute = new FontFace('hobo-cutepixel', 'url(fonts/CutePixel.ttf)');
+    const cute = new FontFace('hobo-cutepixel', 'url(fonts/CutePixel.ttf?v=05e35b6ead)');
     await cute.load().then(ff => document.fonts.add(ff)).catch(() => {});
-    this.dd = await (await fetch('fonts/daydream-metrics.json')).json();
+    this.dd = await (await fetch('fonts/daydream-metrics.json?v=05e35b6ead')).json();
     // stand-in letters drawn as shapes (Tiny5 outlines), not as a font: the same on every system
-    const sg = await (await fetch('fonts/standin-glyphs.json')).json();
+    const sg = await (await fetch('fonts/standin-glyphs.json?v=05e35b6ead')).json();
     this.standin = Object.fromEntries(Object.entries(sg.glyphs).map(([ch, gl]) => [ch, { a: gl.a, path: gl.d ? new Path2D(gl.d) : null }]));
     await Promise.all(NEEDED.map(async n => { this.raw[n] = await this.fetchBytes(TEX + n + '.vtf'); }));
     await bgReady;
@@ -76,7 +76,14 @@ export class Preview {
     this.W = W; this.H = H; this.scale = scale;
     this.mini = state.mode === 'min';
     this.modeName = this.mini ? 'min' : 'normal';
-    if (state.view === 'menu') { this.blocks = []; this.rects = {}; this.menu(g, W, H); return; }
+    if (state.view === 'menu') {
+      this.blocks = state.menuBlocks;
+      this.modeName = state.menuLayout;
+      this.rects = Object.fromEntries(this.blocks.map(b => [b.id, this.rect(b)]));
+      this.menu(g, W, H);
+      this.overlay(g);
+      return;
+    }
     this.blocks = blocksFor(this.modeName, state.optOn);
     this.rects = Object.fromEntries(BLOCKS.map(b => [b.id, this.rect(b)]));
 
@@ -363,48 +370,63 @@ export class Preview {
   }
 
   // ---------------------------------------------------------------- main menu
+  // Fixed parts (footer bar, Find Game) where hoboHUD has them; movable parts from this.rects.
   menu(g, W, H) {
-    const bgName = this.state.menuBg;
-    const im = this.menuBg[bgName];
-    const video = bgName !== 'flat';
-    if (video && im && im.complete && im.naturalWidth) {
+    const match = this.state.menuCtx === 'match';
+    const bgName = this.state.menuBg, video = bgName !== 'flat';
+    const cover = im => {
       const ir = im.naturalWidth / im.naturalHeight, sr = W / H;
       let sw = im.naturalWidth, sh = im.naturalHeight, sx = 0, sy = 0;
       if (ir > sr) { sw = sh * sr; sx = (im.naturalWidth - sw) / 2; } else { sh = sw / sr; sy = (im.naturalHeight - sh) / 2; }
       g.drawImage(im, sx, sy, sw, sh, 0, 0, W, H);
-    } else {
-      g.fillStyle = this.col('panel'); g.fillRect(0, 0, W, H);
-    }
+    };
+    const still = this.menuBg[bgName];
+    if (match) {                         // Escape menu in a match: the game, dimmed
+      if (this.bg) cover(this.bg);
+      g.fillStyle = 'rgba(22,20,18,.78)'; g.fillRect(0, 0, W, H);
+    } else if (video && still && still.complete && still.naturalWidth) cover(still);
+    else { g.fillStyle = this.col('panel'); g.fillRect(0, 0, W, H); }
+
+    const R = this.rects;
     const head = (s, x, y, w, h, align = 'left', name = 'HoboXL', col = this.col('text')) =>
       this.text(g, s, 'head', name, col, x, y, w, h, align);
-    // top-left chat, left buttons
-    head('chat', 11, 6, 120, 24);
-    ['create', 'servers', 'inventory'].forEach((b, i) => head(b, 11, 201 + i * 27, 160, 24));
-    // logo with Store / Quit: centred mid-screen (flat) or just above the footer (video)
-    const logoY = video ? 431 : 221, sqY = video ? 392 : 266;
-    this.img(g, 'logo', this.c(-105), logoY, 210, 38);
-    head('store', this.c(-105), sqY, 90, 24);
-    head('quit', this.c(17), sqY, 88, 24);
-    // footer
+    // footer bar
     g.fillStyle = this.col('panel'); g.fillRect(0, 421, W, 62);
     g.fillStyle = this.col('accent'); g.fillRect(0, 420, W, 1);
-    if (video) this.img(g, 'logo', this.c(-105), logoY, 210, 38);
-    ['icon_options', 'icon_advoptions', 'icon_contracker'].forEach((n, i) => this.img(g, n, 8 + i * 37, 437, 28, 28));
-    head('hud options', W - 211, 439, 200, 24, 'right');
-    // find a game (top right) and the party slots
+    // top bar: chat, party slots, Find Game (fixed)
+    if (R.mChat) head('chat', R.mChat.x, R.mChat.y, R.mChat.w, R.mChat.h);
+    if (R.mParty) {
+      g.strokeStyle = this.rgba(this.col('dim'), 1); g.lineWidth = 0.8;
+      for (let i = 0; i < 6; i++) g.strokeRect(R.mParty.x + i * 24.6, R.mParty.y, 23, 23);
+    }
     const fx = W - 181, fy = 17;
     g.strokeStyle = this.col('accent'); g.lineWidth = 1.2; g.strokeRect(fx, fy, 145, 23);
     head('find game', fx, fy, 145, 23, 'center', 'HoboL');
+    if (match) { g.strokeRect(fx - 148, fy, 145, 23); head('resume', fx - 148, fy, 145, 23, 'center', 'HoboL'); }
     g.fillStyle = this.col('accent'); g.fillRect(fx + 147, fy, 23, 23);
     this.text(g, 'X', 'head', 'HoboL', this.col('text'), fx + 147, fy, 23, 23);
-    g.strokeStyle = this.rgba(this.col('dim'), 1); g.lineWidth = 0.8;
-    for (let i = 0; i < 6; i++) g.strokeRect(W - 499 + i * 24.5, 17, 21, 21);
-    if (!this.friendsOff()) {
-      g.fillStyle = this.rgba(this.col('panel'), 0.85);
-      g.fillRect(W - 221, 184, 210, 112);
-      this.text(g, 'Friends', 'head', 'HoboS', this.col('dim'), W - 215, 188, 100, 10, 'left');
+    // buttons
+    if (R.mButtons) ['create', 'servers', 'inventory'].forEach((b, i) => head(b, R.mButtons.x, R.mButtons.y + i * 27, 160, 24));
+    if (R.mStoreQuit) { head('store', R.mStoreQuit.x, R.mStoreQuit.y, 90, 24); head('quit', R.mStoreQuit.x + 122, R.mStoreQuit.y, 88, 24); }
+    if (R.mMatchButtons) ['create', 'servers', 'inventory', 'store', 'quit'].forEach((b, i) =>
+      head(b, R.mMatchButtons.x, R.mMatchButtons.y + i * 27, 160, 24));
+    if (R.mMatchIcons) ['icon_report', 'icon_vote', 'icon_mute', 'icon_coach'].forEach((n, i) =>
+      this.img(g, n, R.mMatchIcons.x + i * 37, R.mMatchIcons.y, 28, 28));
+    if (R.mLogo) this.img(g, 'logo', R.mLogo.x, R.mLogo.y, 210, 38);
+    if (R.mIcons) ['icon_options', 'icon_advoptions', 'icon_contracker'].forEach((n, i) =>
+      this.img(g, n, R.mIcons.x + i * 37, R.mIcons.y, 28, 28));
+    if (R.mHudOptions) head('hud options', R.mHudOptions.x, R.mHudOptions.y, 200, 24, 'right');
+    if (R.mNoti) {
+      const r = R.mNoti;
+      g.strokeStyle = this.col('text'); g.lineWidth = 1; g.strokeRect(r.x + 3, r.y + 3, r.w - 6, r.h - 6);
+      this.text(g, '!', 'head', 'HoboS', this.col('text'), r.x, r.y, r.w, r.h);
+    }
+    if (R.mFriends && !this.friendsOff()) {
+      const r = R.mFriends;
+      g.fillStyle = this.rgba(this.col('panel'), 0.85); g.fillRect(r.x, r.y, r.w, r.h);
+      this.text(g, 'Friends', 'head', 'HoboS', this.col('dim'), r.x + 6, r.y + 4, 100, 10, 'left');
       ['Scout main', 'Lord Hobo!', 'Engie'].forEach((n, i) =>
-        this.text(g, n, 'body', 'HoboBody', this.col('text'), W - 215, 202 + i * 16, 190, 14, 'left'));
+        this.text(g, n, 'body', 'HoboBody', this.col('text'), r.x + 6, r.y + 18 + i * 16, 190, 14, 'left'));
     }
   }
   friendsOff() { return this.state.optOn('friends_list') === 'off'; }

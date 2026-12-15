@@ -1,5 +1,8 @@
 # hoboHUD changelog
 
+## v1.2.1
+- Main menu: every position (buttons, logo, footer icons, HUD Options, notifications, friends list, in-match buttons and icons, top bar chat button and party slots) now switches with the menu background, so the flat and day / night menus each have a complete layout of their own. The customizer site can change both.
+
 ## v1.2.0
 - The Medic uber panel now covers the whole screen, with every part in the same place as before. This lets the customizer site move the uber bar by the crosshair anywhere (TF2 cuts off anything outside a panel).
 

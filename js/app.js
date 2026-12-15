@@ -1,10 +1,11 @@
-import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, defaults, hex2rgb } from './settings.js';
-import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge } from './patch.js';
-import { recolourVtf } from './vtf.js';
-import { fontFamily, fontMetrics } from './fontname.js';
-import { Preview } from './preview.js';
-import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js';
-import { BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js';
+import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, defaults, hex2rgb } from './settings.js?v=05e35b6ead';
+import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge } from './patch.js?v=05e35b6ead';
+import { recolourVtf } from './vtf.js?v=05e35b6ead';
+import { fontFamily, fontMetrics } from './fontname.js?v=05e35b6ead';
+import { Preview } from './preview.js?v=05e35b6ead';
+import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=05e35b6ead';
+import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=05e35b6ead';
+import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=05e35b6ead';
 
 const HUD = 'hud/hoboHUD/';
 const STORE = 'hobohud-customizer-v1';
@@ -38,10 +39,10 @@ function shareable() {
   const { format, colours, sizes, positions, mode, options, videos } = state;
   return { format, colours, sizes, positions, mode, options, videos: videos !== false };
 }
-const ui = { selected: null, showBlocks: false, view: 'hud', hp: 'normal' };
+const ui = { selected: null, showBlocks: false, view: 'hud', hp: 'normal', menuCtx: 'menu' };
 
 async function fetchBytes(path) {
-  const r = await fetch(HUD + path);
+  const r = await fetch(HUD + path + (manifest && manifest.build ? `?v=${manifest.build}` : ''));
   if (!r.ok) throw new Error(`${path}: ${r.status}`);
   return r.arrayBuffer();
 }
@@ -59,6 +60,7 @@ function redraw() {
                    chatTall: choiceOf(manifest, state.options, 'chat_font') === 'big' ? 14 : 11,
                    selected: ui.selected, showBlocks: ui.showBlocks,
                    view: ui.view, hp: ui.hp, optOn, menuBg: optOn('menu_bg'),
+                   menuCtx: ui.menuCtx, menuLayout: layoutOf(optOn('menu_bg')), menuBlocks: currentBlocks(),
                    fonts: { head: fonts.head, body: fonts.body } });
   });
 }
@@ -188,7 +190,12 @@ function buildOptions() {
 
 // ------------------------------------------------------------------ positions
 const W = () => preview.W || 480 * 16 / 9;
-const MODE = () => state.mode || 'normal';
+// in the Main menu view, positions belong to the layout of the chosen background (flat / video)
+const MODE = () => ui.view === 'menu' ? layoutOf(optOn('menu_bg')) : (state.mode || 'normal');
+function currentBlocks() {
+  if (ui.view === 'menu') return MENU_PARTS.filter(p => !p.where || p.where === ui.menuCtx);
+  return blocksFor(state.mode || 'normal', optOn);
+}
 const optOn = name => choiceOf(manifest, state.options, name);
 
 // store a block's spot from its top-left corner (absolute units); the anchors follow the screen third
@@ -214,7 +221,7 @@ function select(id) { ui.selected = id; buildPositions(); redraw(); }
 function buildPositions() {
   const box = $('#positions'); box.innerHTML = '';
   const list = document.createElement('div'); list.className = 'block-list';
-  const blocks = blocksFor(MODE(), optOn);
+  const blocks = currentBlocks();
   if (ui.selected && !blocks.find(b => b.id === ui.selected)) ui.selected = null;
   for (const b of blocks) {
     const btn = document.createElement('button');
@@ -227,14 +234,16 @@ function buildPositions() {
   const b = ui.selected && byId[ui.selected];
   if (!b) {
     const p = document.createElement('p'); p.className = 'muted small';
-    p.textContent = `Pick a part here or click it in the preview, then drag it or type a position. ` +
-      `These are the ${MODE() === 'min' ? 'minimal' : 'normal'} HUD's positions.`;
+    const which = ui.view === 'menu'
+      ? `the ${MODE() === 'flat' ? 'flat' : 'day / night'} main menu's positions (switch the background under HUD options for the other layout)`
+      : `the ${MODE() === 'min' ? 'minimal' : 'normal'} HUD's positions`;
+    p.textContent = `Pick a part here or click it in the preview, then drag it or type a position. These are ${which}.`;
     box.appendChild(p); return;
   }
   const [x, y] = absOf(b), p = posOf(state, b, MODE());
   const ed = document.createElement('div'); ed.className = 'pos-edit';
   ed.innerHTML = `
-    <div class="title">${b.label}${MODE() === 'min' ? ' (minimal HUD)' : ''}</div>
+    <div class="title">${b.label}${MODE() === 'min' ? ' (minimal HUD)' : MODE() === 'flat' ? ' (flat menu)' : MODE() === 'video' ? ' (day / night menu)' : ''}</div>
     ${b.hint ? `<div class="hint">${b.hint}</div>` : ''}
     <div class="pos-grid xy">
       <label for="px">X</label><input id="px" type="number" step="1" value="${Math.round(x)}"${b.axes === 'y' ? ' disabled' : ''}>
@@ -369,6 +378,32 @@ function patchText(path, text) {
 }
 
 let zipOptions = { files: {}, bases: [] };
+
+// main menu layouts: moved parts are written into the menu_bg / menu_dash option texts (default
+// file = flat layout, the in-game choices in hobohud_init.cfg, and the site's starting choice)
+function menuEdits() {
+  const moved = (p, layout) => isMoved(state, p, layout);
+  const pos = (p, layout) => posOf(state, p, layout);
+  const any = MENU_PARTS.some(p => moved(p, 'flat') || moved(p, 'video'));
+  if (!any) return { manifest, files: {}, cfg: null };
+  const files = {}, texts = {};
+  const options = manifest.options.map(o => {
+    if (o.name !== 'menu_bg' && o.name !== 'menu_dash') return o;
+    const choices = Object.fromEntries(Object.entries(o.choices).map(([c, t]) =>
+      [c, movedText(t, o.name, c === 'flat' ? 'flat' : 'video', pos, moved)]));
+    texts[o.name] = choices;
+    files[o.opt] = `// hoboHUD - default for the "${o.name}" option, with the main menu layout from the\n` +
+                   `// customizer site. A choice saved in game (cfg/hobohud/${o.name}.txt) wins over this.\n` +
+                   choices[o.default] + '\n';
+    return { ...o, choices };
+  });
+  const cfg = text => {
+    for (const [name, choices] of Object.entries(texts))
+      for (const [c, t] of Object.entries(choices)) text = rewriteCfg(text, name, c, t);
+    return text;
+  };
+  return { manifest: { ...manifest, options }, files, cfg };
+}
 const VIDEO = /\/menu_bg_(day|night)_[lr]\.vtf$/i;
 
 async function download() {
@@ -381,15 +416,20 @@ async function download() {
     let done = 0;
     const noVideos = state.videos === false;
     const queue = manifest.files.filter(([p]) => !(noVideos && VIDEO.test(p)));
-    zipOptions = optionEdits(manifest, state.options);
+    const menu = menuEdits();
+    zipOptions = optionEdits(menu.manifest, state.options);
+    Object.assign(zipOptions.files, menu.files);
     for (const [path, text] of Object.entries(zipOptions.files)) root.file(path, text);
     status.textContent = 'Downloading hoboHUD files...';
 
     async function worker() {
       while (queue.length) {
         const [path, size] = queue.shift();
+        if (zipOptions.files[path] != null) { done += size; continue; }   // replaced by a menu layout file
         let data = await fetchBytes(path);
-        if (TEXT_EXT.test(path)) {
+        if (path === 'cfg/hobohud_init.cfg' && menu.cfg) {
+          data = encodeText(menu.cfg(decodeText(data).text), false);
+        } else if (TEXT_EXT.test(path)) {
           const { text, utf16 } = decodeText(data);
           data = encodeText(patchText(path, text), utf16);
         } else if (manifest.textures[path]) {
@@ -423,8 +463,10 @@ async function download() {
 
 // ------------------------------------------------------------------ start
 async function start() {
-  manifest = await (await fetch('hud/manifest.json')).json();
+  manifest = await (await fetch('hud/manifest.json?v=05e35b6ead')).json();
   loadSharedLink();
+  setMenuDefaults(manifest);
+  registerParts(MENU_PARTS);
   $('#version').textContent = `hoboHUD ${manifest.version}`;
   talls = fontTalls(decodeText(await fetchBytes('resource/clientscheme.res')).text);
 
@@ -448,9 +490,11 @@ async function start() {
   seg('#viewSeg', 'view', v => {
     ui.view = v; ui.selected = null;
     document.querySelectorAll('.hud-only').forEach(el => { el.hidden = v !== 'hud'; });
+    document.querySelectorAll('.menu-only').forEach(el => { el.hidden = v !== 'menu'; });
     buildPositions(); redraw();
   });
   seg('#hpSeg', 'hp', h => { ui.hp = h; redraw(); });
+  seg('#ctxSeg', 'ctx', c => { ui.menuCtx = c; ui.selected = null; buildPositions(); redraw(); });
   const vid = $('#videos');
   vid.checked = state.videos !== false;
   vid.addEventListener('change', () => { state.videos = vid.checked; buildOptions(); changed(); });

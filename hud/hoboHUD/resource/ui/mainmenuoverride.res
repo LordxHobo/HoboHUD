@@ -1246,7 +1246,6 @@
 	{
 		"ControlName"		"EditablePanel"
 		"fieldname"		"FriendsContainer"
-		"ypos"		"184"
 		"zpos"		"5"
 		"wide"		"210"
 		"tall"		"112"
@@ -3751,7 +3750,6 @@
 	{
 		"ControlName"		"CExImageButton"
 		"fieldName"		"HoboLogo"
-		"xpos"		"c-105"
 		"zpos"		"5"
 		"wide"		"210"
 		"tall"		"38"
@@ -3800,8 +3798,6 @@
 		{
 			"ControlName"		"CExButton"
 			"fieldName"		"HoboCreateButton"
-			"xpos"		"11"
-			"ypos"		"201"
 			"zpos"		"10"
 			"wide"		"160"
 			"tall"		"24"
@@ -3827,8 +3823,6 @@
 		{
 			"ControlName"		"CExButton"
 			"fieldName"		"HoboServersButton"
-			"xpos"		"11"
-			"ypos"		"228"
 			"zpos"		"10"
 			"wide"		"160"
 			"tall"		"24"
@@ -3854,8 +3848,6 @@
 		{
 			"ControlName"		"CExButton"
 			"fieldName"		"HoboInventoryButton"
-			"xpos"		"11"
-			"ypos"		"255"
 			"zpos"		"10"
 			"wide"		"160"
 			"tall"		"24"
@@ -3881,7 +3873,6 @@
 		{
 			"ControlName"		"CExButton"
 			"fieldName"		"HoboStoreButton"
-			"xpos"		"c-105"
 			"zpos"		"10"
 			"wide"		"90"
 			"tall"		"24"
@@ -3907,7 +3898,6 @@
 		{
 			"ControlName"		"CExButton"
 			"fieldName"		"HoboQuitButton"
-			"xpos"		"c17"
 			"zpos"		"10"
 			"wide"		"88"
 			"tall"		"24"
@@ -3946,8 +3936,6 @@
 		{
 			"ControlName"		"CExButton"
 			"fieldName"		"HoboCreateButtonIG"
-			"xpos"		"11"
-			"ypos"		"174"
 			"zpos"		"10"
 			"wide"		"160"
 			"tall"		"24"
@@ -3973,8 +3961,6 @@
 		{
 			"ControlName"		"CExButton"
 			"fieldName"		"HoboServersButtonIG"
-			"xpos"		"11"
-			"ypos"		"201"
 			"zpos"		"10"
 			"wide"		"160"
 			"tall"		"24"
@@ -4000,8 +3986,6 @@
 		{
 			"ControlName"		"CExButton"
 			"fieldName"		"HoboInventoryButtonIG"
-			"xpos"		"11"
-			"ypos"		"228"
 			"zpos"		"10"
 			"wide"		"160"
 			"tall"		"24"
@@ -4027,8 +4011,6 @@
 		{
 			"ControlName"		"CExButton"
 			"fieldName"		"HoboStoreButtonIG"
-			"xpos"		"11"
-			"ypos"		"255"
 			"zpos"		"10"
 			"wide"		"160"
 			"tall"		"24"
@@ -4054,8 +4036,6 @@
 		{
 			"ControlName"		"CExButton"
 			"fieldName"		"HoboQuitButtonIG"
-			"xpos"		"11"
-			"ypos"		"282"
 			"zpos"		"10"
 			"wide"		"160"
 			"tall"		"24"
@@ -4110,8 +4090,6 @@
 	{
 		"ControlName"		"CExImageButton"
 		"fieldName"		"HoboOptionsButton"
-		"xpos"		"8"
-		"ypos"		"437"
 		"zpos"		"10"
 		"wide"		"28"
 		"tall"		"28"
@@ -4148,8 +4126,6 @@
 	{
 		"ControlName"		"CExImageButton"
 		"fieldName"		"HoboAdvOptionsButton"
-		"xpos"		"45"
-		"ypos"		"437"
 		"zpos"		"10"
 		"wide"		"28"
 		"tall"		"28"
@@ -4186,8 +4162,6 @@
 	{
 		"ControlName"		"CExImageButton"
 		"fieldName"		"HoboContrackerButton"
-		"xpos"		"82"
-		"ypos"		"437"
 		"zpos"		"10"
 		"wide"		"28"
 		"tall"		"28"
@@ -4224,8 +4198,6 @@
 	{
 		"ControlName"		"CExButton"
 		"fieldName"		"HoboHudOptionsButton"
-		"xpos"		"rs1-11"
-		"ypos"		"439"
 		"zpos"		"10"
 		"wide"		"200"
 		"tall"		"24"

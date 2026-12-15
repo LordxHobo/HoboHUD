@@ -5,6 +5,5 @@
 	"FriendsContainer"
 	{
 		"visible"		"1"
-		"xpos"		"rs1-11"
 	}
 }

@@ -55,7 +55,9 @@ export function blocksFor(mode, optOn = () => true) {
 }
 
 // the key a block's position is stored under: blocks in both HUDs keep one per mode
-export const keyOf = (b, mode) => (b.mode || mode !== 'min') ? b.id : `${b.id}@min`;
+export const keyOf = (b, mode) => b.menu ? `${b.id}@${mode}` : (b.mode || mode !== 'min') ? b.id : `${b.id}@min`;
+// main menu parts (menu.js) share the position handling
+export function registerParts(parts) { for (const p of parts) byId[p.id] = p; }
 const isMin = (b, mode) => b.mode === 'min' || (!b.mode && mode === 'min');
 
 // ---- position strings
@@ -72,11 +74,12 @@ export function fmt(a, v) {
 export function toAbs(a, v, size) { return a === 'c' ? size / 2 + v : a === 'r' || a === 'b' ? size - v : v; }
 export function fromAbs(a, abs, size) { return a === 'c' ? abs - size / 2 : a === 'r' || a === 'b' ? size - abs : abs; }
 
-export function defaultPos(b) {
+export function defaultPos(b, mode) {
+  if (b.defs) return b.defs[mode] || b.defs.flat;
   const x = parse(b.x, 'x'), y = parse(b.y, 'y');
   return { ax: x.a, x: x.v, ay: y.a, y: y.v };
 }
-export function posOf(state, b, mode) { return (state.positions && state.positions[keyOf(b, mode)]) || defaultPos(b); }
+export function posOf(state, b, mode) { return (state.positions && state.positions[keyOf(b, mode)]) || defaultPos(b, mode); }
 
 export function rectOf(state, b, W, mode) {
   const p = posOf(state, b, mode);
@@ -95,7 +98,8 @@ function same(p, d) {
 export function isMovedKey(state, key) {
   const p = state.positions && state.positions[key];
   if (!p) return false;
-  return !same(p, defaultPos(byId[key.split('@')[0]]));
+  const [id, mode] = key.split('@');
+  return !same(p, defaultPos(byId[id], mode));
 }
 export const isMoved = (state, b, mode) => isMovedKey(state, keyOf(b, mode));
 

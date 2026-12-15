@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>hoboHUD customizer</title>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=05e35b6ead">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%23d84040%27/%3E%3Cpath d=%27M4 4v8M4 8h8M12 4v8%27 stroke=%27white%27 stroke-width=%272%27/%3E%3C/svg%3E">
 </head>
 <body>
@@ -19,6 +19,10 @@
       <div class="seg" id="viewSeg" role="group" aria-label="Preview">
         <button data-view="hud" class="on">In game</button>
         <button data-view="menu">Main menu</button>
+      </div>
+      <div class="seg menu-only" id="ctxSeg" role="group" aria-label="Menu shown" hidden>
+        <button data-ctx="menu" class="on">At the menu</button>
+        <button data-ctx="match">In a match</button>
       </div>
       <div class="seg hud-only" id="teamSeg" role="group" aria-label="Preview team">
         <button data-team="red" class="on">Red team</button>
@@ -108,7 +112,7 @@
   </aside>
 </main>
 
-<script src="js/vendor/jszip.min.js"></script>
-<script type="module" src="js/app.js"></script>
+<script src="js/vendor/jszip.min.js?v=05e35b6ead"></script>
+<script type="module" src="js/app.js?v=05e35b6ead"></script>
 </body>
 </html>

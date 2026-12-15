@@ -1,9 +1,9 @@
 {
-"version": "v1.2.0",
+"version": "v1.2.1",
 "files": [
 [
 "CHANGELOG.md",
-49834
+50162
 ],
 [
 "README.md",
@@ -15,7 +15,7 @@
 ],
 [
 "cfg/hobohud_init.cfg",
-8657
+12417
 ],
 [
 "cfg/joystick.cfg",
@@ -1399,7 +1399,7 @@
 ],
 [
 "resource/ui/hobo_opt/friends_list.res",
-215
+196
 ],
 [
 "resource/ui/hobo_opt/killstreak.res",
@@ -1407,7 +1407,11 @@
 ],
 [
 "resource/ui/hobo_opt/menu_bg.res",
-696
+1592
+],
+[
+"resource/ui/hobo_opt/menu_dash.res",
+620
 ],
 [
 "resource/ui/hobo_opt/payload_bubble.res",
@@ -1599,7 +1603,7 @@
 ],
 [
 "resource/ui/mainmenuoverride.res",
-98086
+97625
 ],
 [
 "resource/ui/mainmenuplaylistentry.res",
@@ -1611,7 +1615,7 @@
 ],
 [
 "resource/ui/matchmakingdashboard.res",
-5736
+4941
 ],
 [
 "resource/ui/matchmakingdashboardcasualcriteria.res",
@@ -2254,10 +2258,11 @@
 "file": "resource/ui/hudmediccharge.res",
 "base": "hobo_opt/crosshair_uber.res",
 "site": "resource/ui/hobo_opt/crosshair_uber_site.res",
+"opt": "resource/ui/hobo_opt/crosshair_uber.res",
 "default": "on",
 "linked": null,
 "choices": {
-"on": null,
+"on": "x{HoboUberCrosshairBar{visible 1 wide 40}}",
 "off": "x{HoboUberCrosshairBar{visible 0 wide 0}}"
 }
 },
@@ -2266,10 +2271,11 @@
 "file": "resource/ui/hudmatchstatus.res",
 "base": "hobo_opt/team_status.res",
 "site": "resource/ui/hobo_opt/team_status_site.res",
+"opt": "resource/ui/hobo_opt/team_status.res",
 "default": "on",
 "linked": null,
 "choices": {
-"on": null,
+"on": "x{TeamStatus{wide f0}}",
 "off": "x{TeamStatus{wide 0}}"
 }
 },
@@ -2278,10 +2284,11 @@
 "file": "resource/ui/huditemeffectmeter_killstreak.res",
 "base": "hobo_opt/killstreak.res",
 "site": "resource/ui/hobo_opt/killstreak_site.res",
+"opt": "resource/ui/hobo_opt/killstreak.res",
 "default": "on",
 "linked": null,
 "choices": {
-"on": null,
+"on": "x{ItemEffectMeterCount{wide 34}}",
 "off": "x{ItemEffectMeterCount{wide 0}}"
 }
 },
@@ -2290,10 +2297,11 @@
 "file": "resource/ui/objectivestatusescort.res",
 "base": "hobo_opt/payload_bubble.res",
 "site": "resource/ui/hobo_opt/payload_bubble_site.res",
+"opt": "resource/ui/hobo_opt/payload_bubble.res",
 "default": "on",
 "linked": null,
 "choices": {
-"on": null,
+"on": "x{EscortItemPanel{EscortTeardrop{wide 18 tall 22 if_multiple_trains{wide 14 tall 16}}}}",
 "off": "x{EscortItemPanel{EscortTeardrop{wide 0 tall 0 if_multiple_trains{wide 0 tall 0}}}}"
 }
 },
@@ -2302,10 +2310,11 @@
 "file": "resource/ui/basechat.res",
 "base": "hobo_opt/chat_size.res",
 "site": "resource/ui/hobo_opt/chat_size_site.res",
+"opt": "resource/ui/hobo_opt/chat_size.res",
 "default": "small",
 "linked": "chat_font",
 "choices": {
-"small": null,
+"small": "x{HudChat{ypos 250 wide 250 tall 134} ChatInputLine{wide 250} HudChatHistory{wide 238 tall 118} ChatFiltersButton{xpos 210}}",
 "big": "x{HudChat{ypos 250 wide 250 tall 134} ChatInputLine{wide 250} HudChatHistory{wide 238 tall 118} ChatFiltersButton{xpos 210}}"
 }
 },
@@ -2314,12 +2323,13 @@
 "file": "resource/ui/mainmenuoverride.res",
 "base": "hobo_opt/menu_bg.res",
 "site": "resource/ui/hobo_opt/menu_bg_site.res",
+"opt": "resource/ui/hobo_opt/menu_bg.res",
 "default": "flat",
-"linked": null,
+"linked": "menu_dash",
 "choices": {
-"flat": null,
-"day": "x{HoboVideoBG{HoboBgLeft{image replay/thumbnails/hobohud/menu_bg_day_l} HoboBgRight{image replay/thumbnails/hobohud/menu_bg_day_r}}\nHoboLogo{ypos 431} HoboMenuButtons{HoboStoreButton{ypos 392} HoboQuitButton{ypos 392}} Notifications_ShowButtonPanel{xpos c110 ypos 440}\nReportPlayerButton{xpos c-70 ypos 390} CallVoteButton{xpos c-33 ypos 390} MutePlayersButton{xpos c4 ypos 390} RequestCoachButton{xpos c41 ypos 390}}",
-"night": "x{HoboVideoBG{HoboBgLeft{image replay/thumbnails/hobohud/menu_bg_night_l} HoboBgRight{image replay/thumbnails/hobohud/menu_bg_night_r}}\nHoboLogo{ypos 431} HoboMenuButtons{HoboStoreButton{ypos 392} HoboQuitButton{ypos 392}} Notifications_ShowButtonPanel{xpos c110 ypos 440}\nReportPlayerButton{xpos c-70 ypos 390} CallVoteButton{xpos c-33 ypos 390} MutePlayersButton{xpos c4 ypos 390} RequestCoachButton{xpos c41 ypos 390}}"
+"flat": "x{HoboVideoBG{HoboBgLeft{image replay/thumbnails/hobohud/blank} HoboBgRight{image replay/thumbnails/hobohud/blank}} HoboLogo{xpos c-105 ypos 221}\nHoboMenuButtons{HoboCreateButton{xpos 11 ypos 201} HoboServersButton{xpos 11 ypos 228} HoboInventoryButton{xpos 11 ypos 255} HoboStoreButton{xpos c-105 ypos 266} HoboQuitButton{xpos c17 ypos 266}}\nHoboMatchButtons{HoboCreateButtonIG{xpos 11 ypos 174} HoboServersButtonIG{xpos 11 ypos 201} HoboInventoryButtonIG{xpos 11 ypos 228} HoboStoreButtonIG{xpos 11 ypos 255} HoboQuitButtonIG{xpos 11 ypos 282}} HoboOptionsButton{xpos 8 ypos 437} HoboAdvOptionsButton{xpos 45 ypos 437}\nHoboContrackerButton{xpos 82 ypos 437} HoboHudOptionsButton{xpos rs1-11 ypos 439} Notifications_ShowButtonPanel{xpos c84 ypos 188} FriendsContainer{xpos rs1-11 ypos 184} ReportPlayerButton{xpos c-70 ypos 437} CallVoteButton{xpos c-33 ypos 437} MutePlayersButton{xpos c4 ypos 437}\nRequestCoachButton{xpos c41 ypos 437}}",
+"day": "x{HoboVideoBG{HoboBgLeft{image replay/thumbnails/hobohud/menu_bg_day_l} HoboBgRight{image replay/thumbnails/hobohud/menu_bg_day_r}} HoboLogo{xpos c-105 ypos 431}\nHoboMenuButtons{HoboCreateButton{xpos 11 ypos 201} HoboServersButton{xpos 11 ypos 228} HoboInventoryButton{xpos 11 ypos 255} HoboStoreButton{xpos c-105 ypos 392} HoboQuitButton{xpos c17 ypos 392}}\nHoboMatchButtons{HoboCreateButtonIG{xpos 11 ypos 174} HoboServersButtonIG{xpos 11 ypos 201} HoboInventoryButtonIG{xpos 11 ypos 228} HoboStoreButtonIG{xpos 11 ypos 255} HoboQuitButtonIG{xpos 11 ypos 282}} HoboOptionsButton{xpos 8 ypos 437} HoboAdvOptionsButton{xpos 45 ypos 437}\nHoboContrackerButton{xpos 82 ypos 437} HoboHudOptionsButton{xpos rs1-11 ypos 439} Notifications_ShowButtonPanel{xpos c110 ypos 440} FriendsContainer{xpos rs1-11 ypos 184} ReportPlayerButton{xpos c-70 ypos 390} CallVoteButton{xpos c-33 ypos 390} MutePlayersButton{xpos c4 ypos 390}\nRequestCoachButton{xpos c41 ypos 390}}",
+"night": "x{HoboVideoBG{HoboBgLeft{image replay/thumbnails/hobohud/menu_bg_night_l} HoboBgRight{image replay/thumbnails/hobohud/menu_bg_night_r}} HoboLogo{xpos c-105 ypos 431}\nHoboMenuButtons{HoboCreateButton{xpos 11 ypos 201} HoboServersButton{xpos 11 ypos 228} HoboInventoryButton{xpos 11 ypos 255} HoboStoreButton{xpos c-105 ypos 392} HoboQuitButton{xpos c17 ypos 392}}\nHoboMatchButtons{HoboCreateButtonIG{xpos 11 ypos 174} HoboServersButtonIG{xpos 11 ypos 201} HoboInventoryButtonIG{xpos 11 ypos 228} HoboStoreButtonIG{xpos 11 ypos 255} HoboQuitButtonIG{xpos 11 ypos 282}} HoboOptionsButton{xpos 8 ypos 437} HoboAdvOptionsButton{xpos 45 ypos 437}\nHoboContrackerButton{xpos 82 ypos 437} HoboHudOptionsButton{xpos rs1-11 ypos 439} Notifications_ShowButtonPanel{xpos c110 ypos 440} FriendsContainer{xpos rs1-11 ypos 184} ReportPlayerButton{xpos c-70 ypos 390} CallVoteButton{xpos c-33 ypos 390} MutePlayersButton{xpos c4 ypos 390}\nRequestCoachButton{xpos c41 ypos 390}}"
 }
 },
 {
@@ -2327,11 +2337,26 @@
 "file": "resource/ui/mainmenuoverride.res",
 "base": "hobo_opt/friends_list.res",
 "site": "resource/ui/hobo_opt/friends_list_site.res",
+"opt": "resource/ui/hobo_opt/friends_list.res",
 "default": "on",
 "linked": null,
 "choices": {
-"on": null,
+"on": "x{FriendsContainer{visible 1}}",
 "off": "x{FriendsContainer{visible 0 xpos 9999}}"
+}
+},
+{
+"name": "menu_dash",
+"file": "resource/ui/matchmakingdashboard.res",
+"base": "hobo_opt/menu_dash.res",
+"site": "resource/ui/hobo_opt/menu_dash_site.res",
+"opt": "resource/ui/hobo_opt/menu_dash.res",
+"default": "flat",
+"linked": null,
+"choices": {
+"flat": "x{TopBar{ToggleChatButton{xpos 11 ypos 7} HoboPartyBox{xpos c-74 ypos 15} PartySlot0{xpos c-73 ypos 16} PartySlot1{xpos c-48 ypos 16} PartySlot2{xpos c-24 ypos 16} PartySlot3{xpos c1 ypos 16} PartySlot4{xpos c25 ypos 16} PartySlot5{xpos c50 ypos 16}}}",
+"day": "x{TopBar{ToggleChatButton{xpos 11 ypos 7} HoboPartyBox{xpos c-74 ypos 15} PartySlot0{xpos c-73 ypos 16} PartySlot1{xpos c-48 ypos 16} PartySlot2{xpos c-24 ypos 16} PartySlot3{xpos c1 ypos 16} PartySlot4{xpos c25 ypos 16} PartySlot5{xpos c50 ypos 16}}}",
+"night": "x{TopBar{ToggleChatButton{xpos 11 ypos 7} HoboPartyBox{xpos c-74 ypos 15} PartySlot0{xpos c-73 ypos 16} PartySlot1{xpos c-48 ypos 16} PartySlot2{xpos c-24 ypos 16} PartySlot3{xpos c1 ypos 16} PartySlot4{xpos c25 ypos 16} PartySlot5{xpos c50 ypos 16}}}"
 }
 },
 {
@@ -2339,12 +2364,14 @@
 "file": "resource/chatscheme.res",
 "base": "ui/hobo_opt/chat_font.res",
 "site": "resource/ui/hobo_opt/chat_font_site.res",
+"opt": "resource/ui/hobo_opt/chat_font.res",
 "default": "small",
 "linked": null,
 "choices": {
-"small": null,
+"small": "x{Fonts{ChatFont{1{tall 11}}}}",
 "big": "x{Fonts{ChatFont{1{tall 14}}}}"
 }
 }
-]
+],
+"build": "05e35b6ead"
 }

@@ -1,11 +1,11 @@
-import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, defaults, hex2rgb } from './settings.js?v=05e35b6ead';
-import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge } from './patch.js?v=05e35b6ead';
-import { recolourVtf } from './vtf.js?v=05e35b6ead';
-import { fontFamily, fontMetrics } from './fontname.js?v=05e35b6ead';
-import { Preview } from './preview.js?v=05e35b6ead';
-import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=05e35b6ead';
-import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=05e35b6ead';
-import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=05e35b6ead';
+import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, defaults, hex2rgb } from './settings.js?v=fa51f14d7c';
+import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge } from './patch.js?v=fa51f14d7c';
+import { recolourVtf } from './vtf.js?v=fa51f14d7c';
+import { fontFamily, fontMetrics } from './fontname.js?v=fa51f14d7c';
+import { Preview } from './preview.js?v=fa51f14d7c';
+import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=fa51f14d7c';
+import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=fa51f14d7c';
+import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=fa51f14d7c';
 
 const HUD = 'hud/hoboHUD/';
 const STORE = 'hobohud-customizer-v1';
@@ -115,6 +115,50 @@ function buildSizes() {
   }
 }
 
+// load a font file into the preview and the zip
+async function useFont(id, buf, ext) {
+  const family = fontFamily(buf);
+  const face = new FontFace(`hobo-${id}`, buf);
+  await face.load();
+  document.fonts.add(face);
+  fonts[id] = { family, buf, metrics: fontMetrics(buf), file: `${family.replace(/[^A-Za-z0-9 _-]/g, '').trim() || id}.${ext}` };
+}
+
+// uploaded fonts are kept in this browser (IndexedDB: font files are too big for localStorage).
+// Like the other settings they stay on this device; share links and settings files don't carry them.
+const fontStore = (() => {
+  let dbp = null;
+  const db = () => dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('hobohud-customizer', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('fonts');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  }));
+  const tx = async (mode, fn) => {
+    try {
+      const d = await db();
+      return await new Promise((res, rej) => {
+        const t = d.transaction('fonts', mode), req = fn(t.objectStore('fonts'));
+        t.oncomplete = () => res(req && req.result);
+        t.onerror = () => rej(t.error);
+      });
+    } catch { return undefined; }     // private mode / storage blocked: fonts just aren't remembered
+  };
+  return {
+    put: (id, v) => tx('readwrite', s => s.put(v, id)),
+    get: id => tx('readonly', s => s.get(id)),
+    del: id => tx('readwrite', s => s.delete(id)),
+  };
+})();
+
+async function restoreFonts() {
+  for (const f of FONTS) {
+    const saved = await fontStore.get(f.id);
+    if (!saved || !saved.buf) continue;
+    try { await useFont(f.id, saved.buf, saved.ext || 'ttf'); } catch { fontStore.del(f.id); }
+  }
+}
+
 function buildFonts() {
   const box = $('#fonts'); box.innerHTML = '';
   for (const f of FONTS) {
@@ -130,7 +174,7 @@ function buildFonts() {
       <div class="actions">
         <label class="btn" for="font-${f.id}">Upload .ttf / .otf</label>
         <input type="file" id="font-${f.id}" accept=".ttf,.otf,font/ttf,font/otf">
-        ${up ? `<span>Using <b>${up.family}</b></span> <button class="link" data-clear="${f.id}">Remove</button>` : ''}
+        ${up ? `<span>Using <b>${up.family}</b> <span class="muted">(kept in this browser)</span></span> <button class="link" data-clear="${f.id}">Remove</button>` : ''}
       </div>
       <p class="notice small" hidden></p>`;
     const note = slot.querySelector('.notice');
@@ -138,12 +182,9 @@ function buildFonts() {
       const file = e.target.files[0]; if (!file) return;
       try {
         const buf = await file.arrayBuffer();
-        const family = fontFamily(buf);
-        const face = new FontFace(`hobo-${f.id}`, buf);
-        await face.load();
-        document.fonts.add(face);
         const ext = file.name.toLowerCase().endsWith('.otf') ? 'otf' : 'ttf';
-        fonts[f.id] = { family, buf, metrics: fontMetrics(buf), file: `${family.replace(/[^A-Za-z0-9 _-]/g, '').trim() || f.id}.${ext}` };
+        await useFont(f.id, buf, ext);
+        fontStore.put(f.id, { buf, ext });
         buildFonts(); redraw();
         if (ext === 'otf') {
           const n = $(`#font-${f.id}`).closest('.font-slot').querySelector('.notice');
@@ -155,7 +196,7 @@ function buildFonts() {
       }
     });
     const clear = slot.querySelector('[data-clear]');
-    if (clear) clear.addEventListener('click', () => { fonts[f.id] = null; buildFonts(); redraw(); });
+    if (clear) clear.addEventListener('click', () => { fonts[f.id] = null; fontStore.del(f.id); buildFonts(); redraw(); });
     box.appendChild(slot);
   }
   const p = document.createElement('p'); p.className = 'notice';
@@ -463,7 +504,7 @@ async function download() {
 
 // ------------------------------------------------------------------ start
 async function start() {
-  manifest = await (await fetch('hud/manifest.json?v=05e35b6ead')).json();
+  manifest = await (await fetch('hud/manifest.json?v=fa51f14d7c')).json();
   loadSharedLink();
   setMenuDefaults(manifest);
   registerParts(MENU_PARTS);
@@ -483,6 +524,7 @@ async function start() {
   setupDrag();
   setSeg('#formatSeg', 'format', state.format);
 
+  await restoreFonts();
   buildColours(); buildSizes(); buildFonts(); buildPositions(); buildOptions();
   $('#resetColours').addEventListener('click', () => { state.colours = defaults().colours; buildColours(); changed(); });
   $('#resetSizes').addEventListener('click', () => { state.sizes = defaults().sizes; buildSizes(); changed(); });

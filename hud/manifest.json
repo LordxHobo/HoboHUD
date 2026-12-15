@@ -1,9 +1,9 @@
 {
-"version": "v1.1.8",
+"version": "v1.1.9",
 "files": [
 [
 "CHANGELOG.md",
-49426
+49611
 ],
 [
 "README.md",
@@ -15,7 +15,7 @@
 ],
 [
 "cfg/hobohud_init.cfg",
-6812
+8657
 ],
 [
 "cfg/joystick.cfg",
@@ -2243,5 +2243,104 @@
 "h": 64,
 "hsize": 80
 }
+},
+"options": [
+{
+"name": "crosshair_uber",
+"file": "resource/ui/hudmediccharge.res",
+"base": "hobo_opt/crosshair_uber.res",
+"site": "resource/ui/hobo_opt/crosshair_uber_site.res",
+"default": "on",
+"linked": null,
+"choices": {
+"on": null,
+"off": "x{HoboUberCrosshairBar{visible 0 wide 0}}"
 }
+},
+{
+"name": "team_status",
+"file": "resource/ui/hudmatchstatus.res",
+"base": "hobo_opt/team_status.res",
+"site": "resource/ui/hobo_opt/team_status_site.res",
+"default": "on",
+"linked": null,
+"choices": {
+"on": null,
+"off": "x{TeamStatus{wide 0}}"
+}
+},
+{
+"name": "killstreak",
+"file": "resource/ui/huditemeffectmeter_killstreak.res",
+"base": "hobo_opt/killstreak.res",
+"site": "resource/ui/hobo_opt/killstreak_site.res",
+"default": "on",
+"linked": null,
+"choices": {
+"on": null,
+"off": "x{ItemEffectMeterCount{wide 0}}"
+}
+},
+{
+"name": "payload_bubble",
+"file": "resource/ui/objectivestatusescort.res",
+"base": "hobo_opt/payload_bubble.res",
+"site": "resource/ui/hobo_opt/payload_bubble_site.res",
+"default": "on",
+"linked": null,
+"choices": {
+"on": null,
+"off": "x{EscortItemPanel{EscortTeardrop{wide 0 tall 0 if_multiple_trains{wide 0 tall 0}}}}"
+}
+},
+{
+"name": "chat_size",
+"file": "resource/ui/basechat.res",
+"base": "hobo_opt/chat_size.res",
+"site": "resource/ui/hobo_opt/chat_size_site.res",
+"default": "small",
+"linked": "chat_font",
+"choices": {
+"small": null,
+"big": "x{HudChat{ypos 250 wide 250 tall 134} ChatInputLine{wide 250} HudChatHistory{wide 238 tall 118} ChatFiltersButton{xpos 210}}"
+}
+},
+{
+"name": "menu_bg",
+"file": "resource/ui/mainmenuoverride.res",
+"base": "hobo_opt/menu_bg.res",
+"site": "resource/ui/hobo_opt/menu_bg_site.res",
+"default": "flat",
+"linked": null,
+"choices": {
+"flat": null,
+"day": "x{HoboVideoBG{HoboBgLeft{image replay/thumbnails/hobohud/menu_bg_day_l} HoboBgRight{image replay/thumbnails/hobohud/menu_bg_day_r}}\nHoboLogo{ypos 431} HoboMenuButtons{HoboStoreButton{ypos 392} HoboQuitButton{ypos 392}} Notifications_ShowButtonPanel{xpos c110 ypos 440}\nReportPlayerButton{xpos c-70 ypos 390} CallVoteButton{xpos c-33 ypos 390} MutePlayersButton{xpos c4 ypos 390} RequestCoachButton{xpos c41 ypos 390}}",
+"night": "x{HoboVideoBG{HoboBgLeft{image replay/thumbnails/hobohud/menu_bg_night_l} HoboBgRight{image replay/thumbnails/hobohud/menu_bg_night_r}}\nHoboLogo{ypos 431} HoboMenuButtons{HoboStoreButton{ypos 392} HoboQuitButton{ypos 392}} Notifications_ShowButtonPanel{xpos c110 ypos 440}\nReportPlayerButton{xpos c-70 ypos 390} CallVoteButton{xpos c-33 ypos 390} MutePlayersButton{xpos c4 ypos 390} RequestCoachButton{xpos c41 ypos 390}}"
+}
+},
+{
+"name": "friends_list",
+"file": "resource/ui/mainmenuoverride.res",
+"base": "hobo_opt/friends_list.res",
+"site": "resource/ui/hobo_opt/friends_list_site.res",
+"default": "on",
+"linked": null,
+"choices": {
+"on": null,
+"off": "x{FriendsContainer{visible 0 xpos 9999}}"
+}
+},
+{
+"name": "chat_font",
+"file": "resource/chatscheme.res",
+"base": "ui/hobo_opt/chat_font.res",
+"site": "resource/ui/hobo_opt/chat_font_site.res",
+"default": "small",
+"linked": null,
+"choices": {
+"small": null,
+"big": "x{Fonts{ChatFont{1{tall 14}}}}"
+}
+}
+]
 }

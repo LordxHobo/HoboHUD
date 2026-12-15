@@ -9,6 +9,8 @@ as a ready-to-install zip. Everything happens in the browser: there is no server
   Colours are changed in the HUD's text files and in its images.
 - **Text sizes:** per group (health / ammo numbers, timer, killfeed, ...)
 - **Fonts:** upload your own heading and body fonts
+- **HUD options:** the in-game HUD Options (team status bar, chat size, main menu background, ...)
+  as the HUD's starting choices. Anything picked in game later still wins.
 - **Positions:** drag the health / ammo boxes, item meter, killfeed, chat and the target / healer
   pop-ups around the preview, or type X / Y. Positions count from the nearest edge or the centre,
   so they hold on any screen shape. The minimal HUD (`cl_hud_minmode 1`) has its own health / ammo

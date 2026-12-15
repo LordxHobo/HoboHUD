@@ -81,3 +81,7 @@ canvas.moving { cursor: grabbing; }
 .pos-grid select, .pos-grid input { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 5px 6px; font: inherit; width: 100%; }
 .pos-grid input:disabled, .pos-grid select:disabled { opacity: .45; }
 .pos-edit .tf { color: var(--muted); font-size: 12px; margin-top: 6px; font-family: ui-monospace, monospace; }
+
+.opt-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 6px 0; }
+.opt-row .hint { color: var(--muted); font-size: 12px; display: block; }
+.opt-row .seg button { padding: 5px 10px; font-size: 13px; }

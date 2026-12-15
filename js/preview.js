@@ -168,7 +168,7 @@ export class Preview {
 
   // timer + team boxes (hudmatchstatus.res / hudobjectivetimepanel.res)
   topBar(g) {
-    if (this.mini) {    // minimal HUD hides the team boxes; the timer stays
+    if (this.mini || !this.state.teamStatus) {    // minimal HUD (or the option) hides the team boxes
       this.img(g, 'teamstatus_timer', this.c(-33), 17, 66, 26);
       this.text(g, '4:20', 'body', 'HoboTimer', this.col('text'), this.c(-33), 18, 66, 26);
       return;
@@ -218,14 +218,15 @@ export class Preview {
       ['Lord Hobo!', 'red', ': push the cart'],
       ['*DEAD* Pyro', 'red', ': medic!'],
     ];
-    let y = R.y + R.h - 16 - lines.length * 13;
-    g.font = this.font('body', 'HoboChat');
+    let y = R.y + R.h - 16 - lines.length * (this.state.chatTall + 2);
+    this.state.talls.ChatFont = this.state.chatTall;
+    g.font = this.font('body', 'ChatFont');
     for (const [name, t, msg] of lines) {
       const nc = rgb2hex(mix(hex2rgb(this.col(t)), [255, 255, 255], t === 'blu' ? 0.3 : 0.1));
       const w = g.measureText(name).width;
-      this.text(g, name, 'body', 'HoboChat', nc, R.x + 2, y, w, 12, 'left');
-      this.text(g, msg, 'body', 'HoboChat', this.col('text'), R.x + 2 + w, y, 200, 12, 'left');
-      y += 13;
+      this.text(g, name, 'body', 'ChatFont', nc, R.x + 2, y, w, 12, 'left');
+      this.text(g, msg, 'body', 'ChatFont', this.col('text'), R.x + 2 + w, y, 200, 12, 'left');
+      y += this.state.chatTall + 2;
     }
   }
 

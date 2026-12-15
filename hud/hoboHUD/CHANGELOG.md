@@ -1,5 +1,8 @@
 # hoboHUD changelog
 
+## v1.1.9
+- HUD Options: picking the default choice in game (e.g. Team status "On") now saves it like any other choice, so it also beats a starting choice made on the customizer site.
+
 ## v1.1.8
 - Fixed: with the day / night menu background, the four in-game icons above the hoboHUD logo (report, vote, mute, coach) sat left of centre. They're now centred on the logo.
 

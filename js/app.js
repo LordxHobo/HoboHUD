@@ -3,6 +3,7 @@ import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleF
 import { recolourVtf } from './vtf.js';
 import { fontFamily } from './fontname.js';
 import { Preview } from './preview.js';
+import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js';
 import { BLOCKS, byId, blocksFor, H, posOf, defaultPos, toAbs, fromAbs, anchorsFor, fmt, isMoved, applyPositions } from './layout.js';
 
 const HUD = 'hud/hoboHUD/';
@@ -22,14 +23,14 @@ function load() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (s) return { format: s.format || d.format, colours: { ...d.colours, ...s.colours }, sizes: { ...d.sizes, ...s.sizes },
-                    positions: s.positions || {}, mode: s.mode || 'normal' };
+                    positions: s.positions || {}, mode: s.mode || 'normal', options: s.options || {} };
   } catch { /* storage unavailable */ }
   return d;
 }
 function save() {
   try {
-    const { format, colours, sizes, positions, mode } = state;
-    localStorage.setItem(STORE, JSON.stringify({ format, colours, sizes, positions, mode }));
+    const { format, colours, sizes, positions, mode, options } = state;
+    localStorage.setItem(STORE, JSON.stringify({ format, colours, sizes, positions, mode, options }));
   } catch { /* ignore */ }
 }
 const ui = { selected: null, showBlocks: false };
@@ -49,6 +50,8 @@ function redraw() {
     queued = false;
     preview.draw({ colours: state.colours, sizes: state.sizes, talls, groupOf,
                    mode: state.mode || 'normal', positions: state.positions || {},
+                   teamStatus: choiceOf(manifest, state.options, 'team_status') !== 'off',
+                   chatTall: choiceOf(manifest, state.options, 'chat_font') === 'big' ? 14 : 11,
                    selected: ui.selected, showBlocks: ui.showBlocks,
                    fonts: { head: fonts.head && fonts.head.family, body: fonts.body && fonts.body.family } });
   });
@@ -143,6 +146,28 @@ function buildFonts() {
   p.innerHTML = `Without an uploaded font, put <code>Daydream.ttf</code> and <code>CutePixel.ttf</code> in
     <code>hoboHUD/resource/fonts/</code> after unzipping, or TF2 shows its own font instead.`;
   box.appendChild(p);
+}
+
+// ------------------------------------------------------------------ HUD options
+function buildOptions() {
+  const box = $('#options'); box.innerHTML = '';
+  const skip = hiddenOptions(manifest);
+  for (const o of manifest.options) {
+    if (skip.has(o.name)) continue;
+    const L = LABELS[o.name] || { label: o.name, choices: {} };
+    const cur = choiceOf(manifest, state.options, o.name);
+    const row = document.createElement('div'); row.className = 'opt-row';
+    row.innerHTML = `<div>${L.label}${L.hint ? `<span class="hint">${L.hint}</span>` : ''}</div>
+      <div class="seg" role="group" aria-label="${L.label}">${Object.keys(o.choices).map(c =>
+        `<button data-c="${c}" class="${c === cur ? 'on' : ''}">${L.choices[c] || c}</button>`).join('')}</div>`;
+    row.querySelector('.seg').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      state.options = state.options || {};
+      if (b.dataset.c === o.default) delete state.options[o.name]; else state.options[o.name] = b.dataset.c;
+      buildOptions(); changed();
+    });
+    box.appendChild(row);
+  }
 }
 
 // ------------------------------------------------------------------ positions
@@ -285,8 +310,11 @@ function patchText(path, text) {
   }
   if (state.format === '4k' && /resource\/ui\/econ\/backpackpanel\.res$/i.test(path)) text = backpack4k(text);
   text = applyPositions(path, text, state);
+  text = insertBases(path, text, zipOptions.bases);
   return text;
 }
+
+let zipOptions = { files: {}, bases: [] };
 
 async function download() {
   const btn = $('#download'), bar = $('.progress'), fill = $('.progress .bar'), status = $('#status');
@@ -297,6 +325,8 @@ async function download() {
     const total = manifest.files.reduce((a, [, s]) => a + s, 0);
     let done = 0;
     const queue = manifest.files.slice();
+    zipOptions = optionEdits(manifest, state.options);
+    for (const [path, text] of Object.entries(zipOptions.files)) root.file(path, text);
     status.textContent = 'Downloading hoboHUD files...';
 
     async function worker() {
@@ -354,7 +384,7 @@ async function start() {
   setupDrag();
   setSeg('#formatSeg', 'format', state.format);
 
-  buildColours(); buildSizes(); buildFonts(); buildPositions();
+  buildColours(); buildSizes(); buildFonts(); buildPositions(); buildOptions();
   $('#resetColours').addEventListener('click', () => { state.colours = defaults().colours; buildColours(); changed(); });
   $('#resetSizes').addEventListener('click', () => { state.sizes = defaults().sizes; buildSizes(); changed(); });
   $('#download').addEventListener('click', download);

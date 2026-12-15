@@ -1,7 +1,7 @@
 import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, defaults, hex2rgb } from './settings.js';
 import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge } from './patch.js';
 import { recolourVtf } from './vtf.js';
-import { fontFamily } from './fontname.js';
+import { fontFamily, fontMetrics } from './fontname.js';
 import { Preview } from './preview.js';
 import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js';
 import { BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js';
@@ -59,7 +59,7 @@ function redraw() {
                    chatTall: choiceOf(manifest, state.options, 'chat_font') === 'big' ? 14 : 11,
                    selected: ui.selected, showBlocks: ui.showBlocks,
                    view: ui.view, hp: ui.hp, optOn, menuBg: optOn('menu_bg'),
-                   fonts: { head: fonts.head && fonts.head.family, body: fonts.body && fonts.body.family } });
+                   fonts: { head: fonts.head, body: fonts.body } });
   });
 }
 function changed() { save(); redraw(); }
@@ -121,8 +121,10 @@ function buildFonts() {
     slot.innerHTML = `
       <div class="name">${f.label}</div>
       <div class="muted small">${f.uses}</div>
-      <div class="small">Default: <a href="${f.url}" target="_blank" rel="noopener">${f.def}</a>
-        (not included: preview shows Comic Sans until you upload a font)</div>
+      <div class="small">${f.id === 'head'
+        ? `Default: <a href="${f.url}" target="_blank" rel="noopener">${f.def}</a>, not included (free for personal use only).
+           Until you upload it, the preview uses the free Tiny5 font drawn at Daydream's exact letter sizes.`
+        : `Default: <a href="${f.url}" target="_blank" rel="noopener">${f.def}</a> by zK4rim, included.`}</div>
       <div class="actions">
         <label class="btn" for="font-${f.id}">Upload .ttf / .otf</label>
         <input type="file" id="font-${f.id}" accept=".ttf,.otf,font/ttf,font/otf">
@@ -139,7 +141,7 @@ function buildFonts() {
         await face.load();
         document.fonts.add(face);
         const ext = file.name.toLowerCase().endsWith('.otf') ? 'otf' : 'ttf';
-        fonts[f.id] = { family, buf, file: `${family.replace(/[^A-Za-z0-9 _-]/g, '').trim() || f.id}.${ext}` };
+        fonts[f.id] = { family, buf, metrics: fontMetrics(buf), file: `${family.replace(/[^A-Za-z0-9 _-]/g, '').trim() || f.id}.${ext}` };
         buildFonts(); redraw();
         if (ext === 'otf') {
           const n = $(`#font-${f.id}`).closest('.font-slot').querySelector('.notice');
@@ -155,8 +157,8 @@ function buildFonts() {
     box.appendChild(slot);
   }
   const p = document.createElement('p'); p.className = 'notice';
-  p.innerHTML = `Without an uploaded font, put <code>Daydream.ttf</code> and <code>CutePixel.ttf</code> in
-    <code>hoboHUD/resource/fonts/</code> after unzipping, or TF2 shows its own font instead.`;
+  p.innerHTML = `Without an uploaded heading font, put <code>Daydream.ttf</code> in
+    <code>hoboHUD/resource/fonts/</code> after unzipping, or TF2 shows its own font for headings.`;
   box.appendChild(p);
 }
 

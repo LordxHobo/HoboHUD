@@ -32,3 +32,22 @@ export function fontFamily(buf) {
   if (!found.s) throw new Error('Could not read the font\'s name');
   return found.s.trim();
 }
+
+// what TF2 needs to size the font: its em size, and the Windows ascent / descent (TF2's "tall" is
+// the height of ascent + descent)
+export function fontMetrics(buf) {
+  const v = new DataView(buf);
+  const n = v.getUint16(4);
+  const table = {};
+  for (let i = 0; i < n; i++) {
+    const rec = 12 + i * 16;
+    const tag = String.fromCharCode(v.getUint8(rec), v.getUint8(rec + 1), v.getUint8(rec + 2), v.getUint8(rec + 3));
+    table[tag] = v.getUint32(rec + 8);
+  }
+  const upem = table.head ? v.getUint16(table.head + 18) : 1000;
+  let asc = 0, desc = 0;
+  if (table['OS/2']) { asc = v.getUint16(table['OS/2'] + 74); desc = v.getUint16(table['OS/2'] + 76); }
+  if (!asc && table.hhea) { asc = v.getInt16(table.hhea + 4); desc = -v.getInt16(table.hhea + 6); }
+  if (!asc) { asc = upem * 0.8; desc = upem * 0.2; }
+  return { upem, asc, desc };
+}

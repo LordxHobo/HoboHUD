@@ -9,7 +9,9 @@ const TEX = 'materials/vgui/replay/thumbnails/hobohud/';
 const NEEDED = ['hud_box', 'hud_box_blu', 'teamstatus_timer', 'teamstatus_red', 'teamstatus_blu',
                 'panel_red', 'panel_blu', 'logo', 'icon_options', 'icon_advoptions', 'icon_contracker',
                 'findgame_box'];
-const FALLBACK = '"Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive';
+const FALLBACK = 'sans-serif';
+// Cute Pixel (bundled): 1024 em, Windows ascent 768 / descent 256
+const CUTE = { family: 'hobo-cutepixel', upem: 1024, asc: 768, desc: 256 };
 
 export class Preview {
   constructor(canvas, manifest, fetchBytes) {
@@ -32,6 +34,10 @@ export class Preview {
     bg.src = 'img/preview_bg.jpg';
     this.menuBg = {};
     for (const t of ['day', 'night']) { const im = new Image(); im.src = `img/menu_${t}.jpg`; this.menuBg[t] = im; }
+    // fonts: Cute Pixel (body), Tiny5 drawn at Daydream's measured sizes (headings)
+    const faces = [new FontFace('hobo-cutepixel', 'url(fonts/CutePixel.ttf)'), new FontFace('hobo-standin', 'url(fonts/Tiny5.ttf)')];
+    await Promise.all(faces.map(f => f.load().then(ff => document.fonts.add(ff)).catch(() => {})));
+    this.dd = await (await fetch('fonts/daydream-metrics.json')).json();
     await Promise.all(NEEDED.map(async n => { this.raw[n] = await this.fetchBytes(TEX + n + '.vtf'); }));
     await bgReady;
     this.bg = bg.naturalWidth ? bg : null;
@@ -134,21 +140,50 @@ export class Preview {
   // ---------------------------------------------------------------- helpers
   c(x) { return this.W / 2 + x; }                       // "c-143" -> c(-143)
   col(id) { return this.state.colours[id]; }
-  font(role, name) {
+  tallOf(name) {
     const base = this.state.talls[name] || 12;
     const group = this.state.groupOf[name];
-    const tall = Math.max(1, Math.round(base * (group ? this.state.sizes[group] : 100) / 100));
-    const fam = this.state.fonts[role] ? `"hobo-${role}", ${FALLBACK}` : FALLBACK;
-    // TF2's "tall" is the line height; glyphs are a bit smaller
-    return `${(tall * 0.78).toFixed(2)}px ${fam}`;
+    return Math.max(1, Math.round(base * (group ? this.state.sizes[group] : 100) / 100));
   }
+
+  // how a text is drawn: font, em size, baseline from the top of its line, and its width.
+  // TF2's "tall" is the line height (Windows ascent + descent); a label centres that line in its box.
+  layout(g, s, role, name) {
+    const tall = this.tallOf(name);
+    const up = this.state.fonts[role];
+    if (role === 'head' && !up) {
+      // Daydream isn't on the site: Tiny5 stretched to Daydream's letter sizes (from its metrics)
+      const d = this.dd, cell = d.winAscent + d.winDescent;
+      const text = s.toUpperCase();
+      const size = tall * 1152 / cell * 1024 / 640;            // Tiny5 caps (640/1024 em) = Daydream glyphs (1152)
+      g.font = `${size.toFixed(2)}px hobo-standin, ${FALLBACK}`;
+      let adv = 0;
+      for (const ch of s) adv += d.advances[ch] ?? d.advances[ch.toUpperCase()] ?? 1152;
+      const width = adv * tall / cell;
+      const drawn = g.measureText(text).width || 1;
+      return { text, font: g.font, base: tall * (d.winAscent + 384) / cell, width, sx: width / drawn, tall };
+    }
+    const m = up ? { family: `hobo-${role}`, ...up.metrics } : role === 'body' ? CUTE : { family: 'sans-serif', upem: 1, asc: 0.8, desc: 0.2 };
+    const cell = m.asc + m.desc;
+    g.font = `${(tall * m.upem / cell).toFixed(2)}px "${m.family}", ${FALLBACK}`;
+    const width = g.measureText(s).width;
+    return { text: s, font: g.font, base: tall * m.asc / cell, width, sx: 1, tall };
+  }
+  measure(g, s, role, name) { return this.layout(g, s, role, name).width; }
+
   text(g, s, role, name, colour, x, y, w, h, align = 'center') {
-    g.font = this.font(role, name);
+    const L = this.layout(g, s, role, name);
+    const tx = align === 'center' ? x + (w - L.width) / 2 : align === 'right' ? x + w - L.width : x;
+    const ty = y + (h - L.tall) / 2 + L.base;
+    g.save();
+    g.font = L.font;
     g.fillStyle = colour;
-    g.textBaseline = 'middle';
-    g.textAlign = align;
-    const tx = align === 'center' ? x + w / 2 : align === 'right' ? x + w : x;
-    g.fillText(s, tx, y + h / 2 + 0.5);
+    g.textBaseline = 'alphabetic';
+    g.textAlign = 'left';
+    g.translate(tx, ty);
+    if (L.sx !== 1) g.scale(L.sx, 1);
+    g.fillText(L.text, 0, 0);
+    g.restore();
   }
   img(g, n, x, y, w, h) { const t = this.tex[n]; if (t) g.drawImage(t, x, y, w, h); }
   nine(g, n, x, y, w, h, src = 8, dst = 3) {
@@ -207,8 +242,7 @@ export class Preview {
     ];
     let y = R.y;
     for (const r of rows) {
-      g.font = this.font('body', 'HoboKill');
-      const wa = g.measureText(r.a).width, wb = g.measureText(r.b).width, icon = 18;
+      const wa = this.measure(g, r.a, 'body', 'HoboKill'), wb = this.measure(g, r.b, 'body', 'HoboKill'), icon = 18;
       const w = wa + wb + icon + 18, x = left ? R.x : R.x + R.w - w;
       g.fillStyle = r.local ? this.rgba(this.col('outline'), 235 / 255) : this.rgba(this.col('panel'), 215 / 255);
       g.fillRect(x, y, w, 14);
@@ -232,10 +266,9 @@ export class Preview {
     ];
     let y = R.y + R.h - 16 - lines.length * (this.state.chatTall + 2);
     this.state.talls.ChatFont = this.state.chatTall;
-    g.font = this.font('body', 'ChatFont');
     for (const [name, t, msg] of lines) {
       const nc = rgb2hex(mix(hex2rgb(this.col(t)), [255, 255, 255], t === 'blu' ? 0.3 : 0.1));
-      const w = g.measureText(name).width;
+      const w = this.measure(g, name, 'body', 'ChatFont');
       this.text(g, name, 'body', 'ChatFont', nc, R.x + 2, y, w, 12, 'left');
       this.text(g, msg, 'body', 'ChatFont', this.col('text'), R.x + 2 + w, y, 200, 12, 'left');
       y += this.state.chatTall + 2;
@@ -319,7 +352,7 @@ export class Preview {
       g.fillStyle = this.col('panel'); g.fillRect(0, 0, W, H);
     }
     const head = (s, x, y, w, h, align = 'left', name = 'HoboXL', col = this.col('text')) =>
-      this.text(g, this.state.fonts.head ? s : s.toUpperCase(), 'head', name, col, x, y, w, h, align);
+      this.text(g, s, 'head', name, col, x, y, w, h, align);
     // top-left chat, left buttons
     head('chat', 11, 6, 120, 24);
     ['create', 'servers', 'inventory'].forEach((b, i) => head(b, 11, 201 + i * 27, 160, 24));

@@ -1,11 +1,11 @@
-import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=38e8ef829e';
-import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=38e8ef829e';
-import { recolourVtf } from './vtf.js?v=38e8ef829e';
-import { fontFamily, fontMetrics } from './fontname.js?v=38e8ef829e';
-import { Preview } from './preview.js?v=38e8ef829e';
-import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=38e8ef829e';
-import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=38e8ef829e';
-import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=38e8ef829e';
+import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=efbe78b461';
+import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=efbe78b461';
+import { recolourVtf } from './vtf.js?v=efbe78b461';
+import { fontFamily, fontMetrics } from './fontname.js?v=efbe78b461';
+import { Preview } from './preview.js?v=efbe78b461';
+import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=efbe78b461';
+import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=efbe78b461';
+import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=efbe78b461';
 
 const HUD = 'hud/hoboHUD/';
 const STORE = 'hobohud-customizer-v1';
@@ -359,6 +359,10 @@ function buildPositions() {
     </div>
     <div class="tf">xpos "${fmt(p.ax, p.x)}"  ypos "${fmt(p.ay, p.y)}"</div>
     ${relatedLinks(b.id)}
+    <div class="centre-row">
+      <button class="btn" id="centreX"${b.axes === 'y' ? ' disabled title="TF2 keeps it centred sideways"' : ''}>Centre horizontally</button>
+      <button class="btn" id="centreY">Centre vertically</button>
+    </div>
     <button class="link" id="resetOne">Reset ${b.label.toLowerCase()}</button>`;
   const bgs = (ui.view === 'hud' && PART_BGS[b.id]) || [];
   if (bgs.length) {
@@ -373,6 +377,13 @@ function buildPositions() {
   };
   ed.querySelectorAll('input').forEach(el => el.addEventListener('change', upd));
   ed.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => reveal(el.dataset.goto)));
+  const centre = axis => {
+    const [cx, cy] = absOf(b);
+    placeAbs(b, axis === 'x' ? Math.round((W() - b.w) / 2) : cx, axis === 'y' ? Math.round((H - b.h) / 2) : cy);
+    changed(); buildPositions();
+  };
+  ed.querySelector('#centreX').addEventListener('click', () => centre('x'));
+  ed.querySelector('#centreY').addEventListener('click', () => centre('y'));
   ed.querySelector('#resetOne').addEventListener('click', () => {
     delete state.positions[keyOf(b, MODE())]; changed(); buildPositions();
   });
@@ -399,7 +410,10 @@ function setupDrag() {
       if (id !== preview.hover) { preview.hover = id; cv.classList.toggle('can-move', !!id); redraw(); }
       return;
     }
-    placeAbs(byId[drag.id], Math.round(drag.ox + x - drag.sx), Math.round(drag.oy + y - drag.sy));
+    let dx = x - drag.sx, dy = y - drag.sy;
+    // Shift: stay on the same line, along whichever way the drag has gone furthest
+    if (e.shiftKey) { if (Math.abs(dx) >= Math.abs(dy)) dy = 0; else dx = 0; }
+    placeAbs(byId[drag.id], Math.round(drag.ox + dx), Math.round(drag.oy + dy));
     redraw();
   });
   const end = () => { if (drag) { drag = null; cv.classList.remove('moving'); save(); buildPositions(); } };
@@ -582,7 +596,7 @@ async function download() {
 
 // ------------------------------------------------------------------ start
 async function start() {
-  manifest = await (await fetch('hud/manifest.json?v=38e8ef829e')).json();
+  manifest = await (await fetch('hud/manifest.json?v=efbe78b461')).json();
   loadSharedLink();
   setMenuDefaults(manifest);
   registerParts(MENU_PARTS);

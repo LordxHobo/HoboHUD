@@ -108,3 +108,7 @@ canvas.moving { cursor: grabbing; }
 .part-bgs { margin-top: 8px; border-top: 1px solid var(--line); }
 .part-bgs .bg-row:first-child { border-top: 0; }
 .other-bgs { margin: 6px 0 4px; }
+
+.centre-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.centre-row .btn { padding: 5px 10px; font-size: 13px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }

@@ -1,11 +1,11 @@
-import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=8c29583273';
-import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=8c29583273';
-import { recolourVtf } from './vtf.js?v=8c29583273';
-import { fontFamily, fontMetrics } from './fontname.js?v=8c29583273';
-import { Preview } from './preview.js?v=8c29583273';
-import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=8c29583273';
-import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=8c29583273';
-import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=8c29583273';
+import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=b4f6fe8cc7';
+import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=b4f6fe8cc7';
+import { recolourVtf } from './vtf.js?v=b4f6fe8cc7';
+import { fontFamily, fontMetrics } from './fontname.js?v=b4f6fe8cc7';
+import { Preview } from './preview.js?v=b4f6fe8cc7';
+import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=b4f6fe8cc7';
+import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=b4f6fe8cc7';
+import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=b4f6fe8cc7';
 
 const HUD = 'hud/hoboHUD/';
 const STORE = 'hobohud-customizer-v1';
@@ -597,7 +597,7 @@ async function download() {
 
 // ------------------------------------------------------------------ start
 async function start() {
-  manifest = await (await fetch('hud/manifest.json?v=8c29583273')).json();
+  manifest = await (await fetch('hud/manifest.json?v=b4f6fe8cc7')).json();
   loadSharedLink();
   setMenuDefaults(manifest);
   registerParts(MENU_PARTS);

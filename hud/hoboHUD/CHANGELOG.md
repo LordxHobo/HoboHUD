@@ -1,5 +1,8 @@
 # hoboHUD changelog
 
+## v1.2.4
+- Ready-up countdown (MvM after pressing F4, tournament and pre-round countdowns): hoboHUD's panel with the number in Daydream instead of TF2's red box and serif font.
+
 ## v1.2.3
 - MvM canteen: it has its own spot just above the health box, wide enough for its "'H' to become crit boosted" hint, instead of sharing the item meter's spot (where it overlapped meters like the Gas Passer's and its hint wrapped onto two lines). The customizer site can move it.
 

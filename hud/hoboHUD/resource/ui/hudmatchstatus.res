@@ -60,7 +60,7 @@
 	{
 		"ControlName"		"CExLabel"
 		"fieldName"		"CountdownLabel"
-		"font"		"HudFontGiant"
+		"font"		"HoboXL"
 		"xpos"		"cs-0.5"
 		"ypos"		"cs-0.1"
 		"wide"		"40"
@@ -74,11 +74,17 @@
 		"labelText"		"%countdown%"
 		"textAlignment"		"center"
 		"proportionaltoparent"		"1"
-		"fgcolor"		"TanLight"
+		"fgcolor"		"HoboWhite"
 		"if_readymode"
 		{
 			"xpos"		"300"
 			"ypos"		"130"
+		}
+		"fgcolor_override"		"HoboWhite"
+		"if_competitive"
+		{
+			"font"		"HoboXL"
+			"fgcolor"		"HoboWhite"
 		}
 	}
 	"CountdownLabelShadow"
@@ -88,8 +94,8 @@
 		"font"		"HudFontGiant"
 		"xpos"		"cs-0.48"
 		"ypos"		"cs-0.08"
-		"wide"		"40"
-		"tall"		"40"
+		"wide"		"0"
+		"tall"		"0"
 		"zpos"		"4"
 		"autoResize"		"0"
 		"pinCorner"		"0"

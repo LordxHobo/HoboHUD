@@ -1,9 +1,9 @@
 // Live preview of the in-game HUD, drawn in TF2's units: 480 tall, width by screen shape.
 // Positions come from hoboHUD's .res files (hudlayout.res and the element files).
 
-import { recolourVtf, vtfToCanvas } from './vtf.js?v=8c29583273';
-import { hex2rgb, mix, rgb2hex, texOpacity } from './settings.js?v=8c29583273';
-import { BLOCKS, blocksFor, rectOf } from './layout.js?v=8c29583273';
+import { recolourVtf, vtfToCanvas } from './vtf.js?v=b4f6fe8cc7';
+import { hex2rgb, mix, rgb2hex, texOpacity } from './settings.js?v=b4f6fe8cc7';
+import { BLOCKS, blocksFor, rectOf } from './layout.js?v=b4f6fe8cc7';
 
 const TEX = 'materials/vgui/replay/thumbnails/hobohud/';
 const NEEDED = ['hud_box', 'hud_box_blu', 'teamstatus_timer', 'teamstatus_red', 'teamstatus_blu',
@@ -31,15 +31,15 @@ export class Preview {
   async load() {
     const bg = new Image();
     const bgReady = new Promise(res => { bg.onload = res; bg.onerror = res; });
-    bg.src = 'img/preview_bg.jpg?v=8c29583273';
+    bg.src = 'img/preview_bg.jpg?v=b4f6fe8cc7';
     this.menuBg = {};
-    for (const t of ['day', 'night']) { const im = new Image(); im.src = `img/menu_${t}.jpg?v=8c29583273`; this.menuBg[t] = im; }
+    for (const t of ['day', 'night']) { const im = new Image(); im.src = `img/menu_${t}.jpg?v=b4f6fe8cc7`; this.menuBg[t] = im; }
     // fonts: Cute Pixel (body), Tiny5 drawn at Daydream's measured sizes (headings)
-    const cute = new FontFace('hobo-cutepixel', 'url(fonts/CutePixel.ttf?v=8c29583273)');
+    const cute = new FontFace('hobo-cutepixel', 'url(fonts/CutePixel.ttf?v=b4f6fe8cc7)');
     await cute.load().then(ff => document.fonts.add(ff)).catch(() => {});
-    this.dd = await (await fetch('fonts/daydream-metrics.json?v=8c29583273')).json();
+    this.dd = await (await fetch('fonts/daydream-metrics.json?v=b4f6fe8cc7')).json();
     // stand-in letters drawn as shapes (Tiny5 outlines), not as a font: the same on every system
-    const sg = await (await fetch('fonts/standin-glyphs.json?v=8c29583273')).json();
+    const sg = await (await fetch('fonts/standin-glyphs.json?v=b4f6fe8cc7')).json();
     this.standin = Object.fromEntries(Object.entries(sg.glyphs).map(([ch, gl]) => [ch, { a: gl.a, path: gl.d ? new Path2D(gl.d) : null }]));
     await Promise.all(NEEDED.map(async n => { this.raw[n] = await this.fetchBytes(TEX + n + '.vtf'); }));
     await bgReady;

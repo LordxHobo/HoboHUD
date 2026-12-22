@@ -1,9 +1,9 @@
 {
-"version": "v1.2.3",
+"version": "v1.2.4",
 "files": [
 [
 "CHANGELOG.md",
-50619
+50798
 ],
 [
 "README.md",
@@ -1294,6 +1294,10 @@
 3840
 ],
 [
+"resource/ui/hobo_base/hudtournament.res",
+17865
+],
+[
 "resource/ui/hobo_base/invitenotification.res",
 2834
 ],
@@ -1559,7 +1563,7 @@
 ],
 [
 "resource/ui/hudmatchstatus.res",
-16557
+16657
 ],
 [
 "resource/ui/hudmediccharge.res",
@@ -1592,6 +1596,10 @@
 [
 "resource/ui/hudteamgoal.res",
 1632
+],
+[
+"resource/ui/hudtournament.res",
+724
 ],
 [
 "resource/ui/intromenu.res",
@@ -2401,5 +2409,5 @@
 }
 }
 ],
-"build": "8c29583273"
+"build": "b4f6fe8cc7"
 }

@@ -65,7 +65,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .progress { height: 6px; background: var(--band); border-radius: 3px; margin-top: 10px; overflow: hidden; }
 .progress .bar { height: 100%; width: 0; background: var(--accent); transition: width .15s; }
 
-.check { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; margin-left: auto; }
+.check { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; }
+.stage-bar .check:first-of-type { margin-left: auto; }
 .check input { accent-color: var(--accent); }
 canvas { cursor: default; touch-action: none; }
 canvas.can-move { cursor: grab; }

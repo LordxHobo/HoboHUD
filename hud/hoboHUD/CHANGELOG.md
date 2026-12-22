@@ -1,5 +1,8 @@
 # hoboHUD changelog
 
+## v1.2.3
+- MvM canteen: it has its own spot just above the health box, wide enough for its "'H' to become crit boosted" hint, instead of sharing the item meter's spot (where it overlapped meters like the Gas Passer's and its hint wrapped onto two lines). The customizer site can move it.
+
 ## v1.2.2
 - The ammo box uses its own copy of the box picture, so the customizer site can change the health and ammo boxes separately (e.g. see-through backgrounds).
 

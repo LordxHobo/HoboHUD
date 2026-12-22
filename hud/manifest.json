@@ -1,9 +1,9 @@
 {
-"version": "v1.2.2",
+"version": "v1.2.3",
 "files": [
 [
 "CHANGELOG.md",
-50329
+50619
 ],
 [
 "README.md",
@@ -1515,7 +1515,7 @@
 ],
 [
 "resource/ui/huditemeffectmeter_powerupbottle.res",
-2065
+2067
 ],
 [
 "resource/ui/huditemeffectmeter_pyro.res",
@@ -2401,5 +2401,5 @@
 }
 }
 ],
-"build": "efbe78b461"
+"build": "8c29583273"
 }

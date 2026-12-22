@@ -1,9 +1,9 @@
 // Live preview of the in-game HUD, drawn in TF2's units: 480 tall, width by screen shape.
 // Positions come from hoboHUD's .res files (hudlayout.res and the element files).
 
-import { recolourVtf, vtfToCanvas } from './vtf.js?v=efbe78b461';
-import { hex2rgb, mix, rgb2hex, texOpacity } from './settings.js?v=efbe78b461';
-import { BLOCKS, blocksFor, rectOf } from './layout.js?v=efbe78b461';
+import { recolourVtf, vtfToCanvas } from './vtf.js?v=8c29583273';
+import { hex2rgb, mix, rgb2hex, texOpacity } from './settings.js?v=8c29583273';
+import { BLOCKS, blocksFor, rectOf } from './layout.js?v=8c29583273';
 
 const TEX = 'materials/vgui/replay/thumbnails/hobohud/';
 const NEEDED = ['hud_box', 'hud_box_blu', 'teamstatus_timer', 'teamstatus_red', 'teamstatus_blu',
@@ -31,15 +31,15 @@ export class Preview {
   async load() {
     const bg = new Image();
     const bgReady = new Promise(res => { bg.onload = res; bg.onerror = res; });
-    bg.src = 'img/preview_bg.jpg?v=efbe78b461';
+    bg.src = 'img/preview_bg.jpg?v=8c29583273';
     this.menuBg = {};
-    for (const t of ['day', 'night']) { const im = new Image(); im.src = `img/menu_${t}.jpg?v=efbe78b461`; this.menuBg[t] = im; }
+    for (const t of ['day', 'night']) { const im = new Image(); im.src = `img/menu_${t}.jpg?v=8c29583273`; this.menuBg[t] = im; }
     // fonts: Cute Pixel (body), Tiny5 drawn at Daydream's measured sizes (headings)
-    const cute = new FontFace('hobo-cutepixel', 'url(fonts/CutePixel.ttf?v=efbe78b461)');
+    const cute = new FontFace('hobo-cutepixel', 'url(fonts/CutePixel.ttf?v=8c29583273)');
     await cute.load().then(ff => document.fonts.add(ff)).catch(() => {});
-    this.dd = await (await fetch('fonts/daydream-metrics.json?v=efbe78b461')).json();
+    this.dd = await (await fetch('fonts/daydream-metrics.json?v=8c29583273')).json();
     // stand-in letters drawn as shapes (Tiny5 outlines), not as a font: the same on every system
-    const sg = await (await fetch('fonts/standin-glyphs.json?v=efbe78b461')).json();
+    const sg = await (await fetch('fonts/standin-glyphs.json?v=8c29583273')).json();
     this.standin = Object.fromEntries(Object.entries(sg.glyphs).map(([ch, gl]) => [ch, { a: gl.a, path: gl.d ? new Path2D(gl.d) : null }]));
     await Promise.all(NEEDED.map(async n => { this.raw[n] = await this.fetchBytes(TEX + n + '.vtf'); }));
     await bgReady;
@@ -98,6 +98,7 @@ export class Preview {
     this.meter(g);
     if (state.optOn('crosshair_uber') === 'on') this.uberBar(g);
     if (!this.mini && state.optOn('killstreak') === 'on') this.killstreak(g);
+    if (this.shown(BLOCKS.find(b => b.id === 'canteen'))) this.canteen(g);
     this.healNumber(g);
     this.overlay(g);
   }
@@ -113,6 +114,7 @@ export class Preview {
   overlay(g) {
     const sel = this.state.selected, hov = this.hover;
     for (const b of this.blocks) {
+      if (!this.shown(b)) continue;
       const r = this.rects[b.id], on = b.id === sel;
       if (!on && b.id !== hov && !this.state.showBlocks) continue;
       g.save();
@@ -134,9 +136,14 @@ export class Preview {
     }
   }
 
+  // parts that only show in some games (MvM canteen): drawn when their preview switch is on or
+  // while selected
+  shown(b) { return !b.show || this.state.showExtra[b.show] || this.state.selected === b.id; }
+
   // which block is under a point (TF2 units), topmost first
   hit(x, y) {
     for (const b of (this.blocks || []).slice().reverse()) {
+      if (!this.shown(b)) continue;
       const r = this.rects && this.rects[b.id];
       if (r && x >= r.x - 2 && x <= r.x + r.w + 2 && y >= r.y - 2 && y <= r.y + r.h + 2) return b.id;
     }
@@ -363,6 +370,16 @@ export class Preview {
   killstreak(g) {
     const R = this.rects.killstreak;
     this.text(g, '7', 'head', 'HoboXS', this.col('text'), R.x, R.y, R.w, R.h, 'right');
+  }
+
+  // MvM canteen: hint on top, icon + charges under it
+  canteen(g) {
+    const R = this.rects.canteen;
+    this.text(g, "'H' to become crit boosted", 'head', 'HoboS', this.col('text'), R.x, R.y, R.w, 14);
+    const cx = R.x + R.w / 2;
+    g.fillStyle = this.col('accent');
+    g.beginPath(); g.arc(cx - 23, R.y + 20, 6, 0, Math.PI * 2); g.fill();
+    this.text(g, '3', 'head', 'HoboS', this.col('text'), R.x, R.y + 19, R.w, 10);
   }
 
   // a heal number floating over you

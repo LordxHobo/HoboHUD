@@ -1,11 +1,11 @@
-import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=efbe78b461';
-import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=efbe78b461';
-import { recolourVtf } from './vtf.js?v=efbe78b461';
-import { fontFamily, fontMetrics } from './fontname.js?v=efbe78b461';
-import { Preview } from './preview.js?v=efbe78b461';
-import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=efbe78b461';
-import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=efbe78b461';
-import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=efbe78b461';
+import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=8c29583273';
+import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=8c29583273';
+import { recolourVtf } from './vtf.js?v=8c29583273';
+import { fontFamily, fontMetrics } from './fontname.js?v=8c29583273';
+import { Preview } from './preview.js?v=8c29583273';
+import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=8c29583273';
+import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=8c29583273';
+import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=8c29583273';
 
 const HUD = 'hud/hoboHUD/';
 const STORE = 'hobohud-customizer-v1';
@@ -59,7 +59,7 @@ function redraw() {
                    teamStatus: choiceOf(manifest, state.options, 'team_status') !== 'off',
                    chatTall: choiceOf(manifest, state.options, 'chat_font') === 'big' ? 14 : 11,
                    selected: ui.selected, showBlocks: ui.showBlocks,
-                   view: ui.view, hp: ui.hp, optOn, menuBg: optOn('menu_bg'),
+                   view: ui.view, hp: ui.hp, optOn, menuBg: optOn('menu_bg'), showExtra: { canteen: ui.showCanteen },
                    menuCtx: ui.menuCtx, menuLayout: layoutOf(optOn('menu_bg')), menuBlocks: currentBlocks(),
                    fonts: { head: fonts.head, body: fonts.body }, backgrounds: state.backgrounds || {} });
   });
@@ -288,6 +288,7 @@ function absOf(b) {
 // settings that belong to a part, shown as links under its position
 const RELATED = {
   health: [['sizerow-numbers', 'Text size']],
+  canteen: [['sizerow-menu', 'Text size']],
   ammo: [['sizerow-numbers', 'Text size'], ['sizerow-reserve', 'Reserve size']],
   minHealth: [['sizerow-mini', 'Text size']], minAmmo: [['sizerow-mini', 'Text size']],
   topbar: [['sizerow-timer', 'Timer size']],
@@ -596,7 +597,7 @@ async function download() {
 
 // ------------------------------------------------------------------ start
 async function start() {
-  manifest = await (await fetch('hud/manifest.json?v=efbe78b461')).json();
+  manifest = await (await fetch('hud/manifest.json?v=8c29583273')).json();
   loadSharedLink();
   setMenuDefaults(manifest);
   registerParts(MENU_PARTS);
@@ -612,6 +613,7 @@ async function start() {
   seg('#modeSeg', 'mode', m => { state.mode = m; save(); buildPositions(); redraw(); });
   setSeg('#modeSeg', 'mode', state.mode || 'normal');
   $('#showBlocks').addEventListener('change', e => { ui.showBlocks = e.target.checked; redraw(); });
+  $('#showCanteen').addEventListener('change', e => { ui.showCanteen = e.target.checked; redraw(); });
   $('#resetPositions').addEventListener('click', () => { state.positions = {}; changed(); buildPositions(); });
   setupDrag();
   setSeg('#formatSeg', 'format', state.format);

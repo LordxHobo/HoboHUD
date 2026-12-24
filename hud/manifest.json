@@ -1,9 +1,9 @@
 {
-"version": "v1.2.6",
+"version": "v1.2.7",
 "files": [
 [
 "CHANGELOG.md",
-51553
+51672
 ],
 [
 "README.md",
@@ -2482,7 +2482,7 @@
 "default": "small",
 "linked": "chat_font",
 "choices": {
-"small": "x{HudChat{ypos 250 wide 250 tall 134} ChatInputLine{wide 250} HudChatHistory{wide 238 tall 118} ChatFiltersButton{xpos 210}}",
+"small": "x{HudChat{ypos 250 wide 220 tall 118} ChatInputLine{wide 220} HudChatHistory{wide 208 tall 102} ChatFiltersButton{xpos 180}}",
 "big": "x{HudChat{ypos 250 wide 250 tall 134} ChatInputLine{wide 250} HudChatHistory{wide 238 tall 118} ChatFiltersButton{xpos 210}}"
 }
 },
@@ -2541,5 +2541,5 @@
 }
 }
 ],
-"build": "3e128d726f"
+"build": "498e1a73de"
 }

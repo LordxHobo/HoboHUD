@@ -5,20 +5,20 @@
 	"HudChat"
 	{
 		"ypos"		"250"
-		"wide"		"250"
-		"tall"		"134"
+		"wide"		"220"
+		"tall"		"118"
 	}
 	"ChatInputLine"
 	{
-		"wide"		"250"
+		"wide"		"220"
 	}
 	"HudChatHistory"
 	{
-		"wide"		"238"
-		"tall"		"118"
+		"wide"		"208"
+		"tall"		"102"
 	}
 	"ChatFiltersButton"
 	{
-		"xpos"		"210"
+		"xpos"		"180"
 	}
 }

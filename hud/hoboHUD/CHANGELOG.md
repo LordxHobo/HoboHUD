@@ -1,5 +1,8 @@
 # hoboHUD changelog
 
+## v1.2.7
+- Small chat is now a slightly smaller box (220 x 118) than big chat (250 x 134), besides its smaller text.
+
 ## v1.2.6
 - Mann vs. Machine screens restyled: scoreboard, wave summary and credits, wave loss, upgrade station (and its buy panels / dialog), victory screens with Mann Up loot, and the ticket dialog. Fonts become Daydream / Cute Pixel, TF2's tans and oranges become hoboHUD's colours, brown panels become hoboHUD panels; layouts are as in TF2.
 

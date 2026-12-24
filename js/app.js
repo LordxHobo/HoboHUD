@@ -1,11 +1,11 @@
-import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=3e128d726f';
-import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=3e128d726f';
-import { recolourVtf } from './vtf.js?v=3e128d726f';
-import { fontFamily, fontMetrics } from './fontname.js?v=3e128d726f';
-import { Preview } from './preview.js?v=3e128d726f';
-import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=3e128d726f';
-import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=3e128d726f';
-import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=3e128d726f';
+import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=498e1a73de';
+import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=498e1a73de';
+import { recolourVtf } from './vtf.js?v=498e1a73de';
+import { fontFamily, fontMetrics } from './fontname.js?v=498e1a73de';
+import { Preview } from './preview.js?v=498e1a73de';
+import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=498e1a73de';
+import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=498e1a73de';
+import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=498e1a73de';
 
 const HUD = 'hud/hoboHUD/';
 const STORE = 'hobohud-customizer-v1';
@@ -50,6 +50,9 @@ async function fetchBytes(path) {
 // ------------------------------------------------------------------ preview
 let queued = false;
 function redraw() {
+  // the chat box is smaller with the small chat option (hoboHUD basechat.res / chat_size option)
+  const big = manifest && optOn('chat_size') === 'big';
+  byId.chat.w = big ? 250 : 220; byId.chat.h = big ? 134 : 118;
   if (queued) return;
   queued = true;
   requestAnimationFrame(() => {
@@ -602,7 +605,7 @@ async function download() {
 
 // ------------------------------------------------------------------ start
 async function start() {
-  manifest = await (await fetch('hud/manifest.json?v=3e128d726f')).json();
+  manifest = await (await fetch('hud/manifest.json?v=498e1a73de')).json();
   loadSharedLink();
   setMenuDefaults(manifest);
   registerParts(MENU_PARTS);

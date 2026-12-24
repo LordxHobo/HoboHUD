@@ -41,7 +41,7 @@ export const BLOCKS = [
   { id: 'killfeed', label: 'Killfeed', w: 180, h: 48, x: 'r192', y: '18', killfeed: true,
     hint: 'In the left third its rows line up on the left (set by the normal HUD, used by both)',
     targets: [{ file: 'scripts/hudlayout.res', block: 'HudDeathNotice' }] },
-  { id: 'chat', label: 'Chat', w: 250, h: 134, x: '10', y: '250',
+  { id: 'chat', label: 'Chat', w: 220, h: 118, x: '10', y: '250',   // big chat: 250 x 134 (app.js)
     targets: [{ file: 'resource/ui/basechat.res', block: 'HudChat', ypos: '250' }] },
   { id: 'target', label: 'Target name', axes: 'y', hint: 'Who you aim at. TF2 keeps it centred sideways',
     w: 132, h: 24, x: 'c-66', y: '252',

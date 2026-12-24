@@ -1,5 +1,8 @@
 # hoboHUD changelog
 
+## v1.2.6
+- Mann vs. Machine screens restyled: scoreboard, wave summary and credits, wave loss, upgrade station (and its buy panels / dialog), victory screens with Mann Up loot, and the ticket dialog. Fonts become Daydream / Cute Pixel, TF2's tans and oranges become hoboHUD's colours, brown panels become hoboHUD panels; layouts are as in TF2.
+
 ## v1.2.5
 - Daydream stand-in: "$" added (the demo has none).
 - Mann vs. Machine, in a match: the wave bar (hoboHUD panel, Daydream wave count, flat accent progress bar), your credits (timer font on a dark box with the cream outline, like the timer box), dropped-cash tags, the "press F4 to ready up" hint and the server-change message are restyled. The MvM ready-up countdown has its own MvM-only position.

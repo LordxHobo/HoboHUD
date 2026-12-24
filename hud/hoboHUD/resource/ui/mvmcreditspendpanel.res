@@ -1,0 +1,108 @@
+// hoboHUD - MvM screen restyled (fonts, colours, panels; layout as stock), generated
+
+"Resource/UI/MvMCreditSpendPanel.res"
+{
+	"HeaderLabel"
+	{
+		"ControlName"		"CExLabel"
+		"fieldName"		"HeaderLabel"
+		"font"		"HoboCard"
+		"labelText"		"%header%"
+		"textAlignment"		"north-west"
+		"xpos"		"0"
+		"ypos"		"0"
+		"wide"		"300"
+		"tall"		"15"
+		"fgcolor"		"HoboWhite"
+	}
+	"TableBackground"
+	{
+		"ControlName"		"EditablePanel"
+		"fieldName"		"TableBackground"
+		"xpos"		"0"
+		"ypos"		"14"
+		"zpos"		"-1"
+		"wide"		"190"
+		"tall"		"42"
+		"visible"		"1"
+		"bgcolor_override"		"20 20 20 50"
+	}
+	"UpgradesLabel"
+	{
+		"ControlName"		"CExLabel"
+		"fieldName"		"UpgradesLabel"
+		"font"		"HoboBody"
+		"labelText"		"#TF_PVE_Upgrades"
+		"textAlignment"		"north-west"
+		"xpos"		"10"
+		"ypos"		"15"
+		"wide"		"90"
+		"tall"		"20"
+		"fgcolor"		"HoboWhite"
+	}
+	"UpgradesCountLabel"
+	{
+		"ControlName"		"CExLabel"
+		"fieldName"		"UpgradesCountLabel"
+		"font"		"HoboBody"
+		"labelText"		"%upgrades%"
+		"textAlignment"		"north-east"
+		"xpos"		"100"
+		"ypos"		"15"
+		"wide"		"30"
+		"tall"		"20"
+		"fgcolor"		"HoboWhite"
+	}
+	"BuyBackLabel"
+	{
+		"ControlName"		"CExLabel"
+		"fieldName"		"BuyBackLabel"
+		"font"		"HoboBody"
+		"labelText"		"#TF_PVE_Buybacks"
+		"textAlignment"		"north-west"
+		"xpos"		"10"
+		"ypos"		"27"
+		"wide"		"90"
+		"tall"		"20"
+		"fgcolor"		"HoboWhite"
+	}
+	"BuyBackCountLabel"
+	{
+		"ControlName"		"CExLabel"
+		"fieldName"		"BuyBackCountLabel"
+		"font"		"HoboBody"
+		"labelText"		"%buybacks%"
+		"textAlignment"		"north-east"
+		"xpos"		"100"
+		"ypos"		"27"
+		"wide"		"30"
+		"tall"		"20"
+		"fgcolor"		"HoboWhite"
+	}
+	"BottleLabel"
+	{
+		"ControlName"		"CExLabel"
+		"fieldName"		"BottleLabel"
+		"font"		"HoboBody"
+		"labelText"		"#TF_PVE_Bottles"
+		"textAlignment"		"north-west"
+		"xpos"		"10"
+		"ypos"		"39"
+		"wide"		"90"
+		"tall"		"20"
+		"fgcolor"		"HoboWhite"
+	}
+	"BottleCountLabel"
+	{
+		"ControlName"		"CExLabel"
+		"fieldName"		"BottleCountLabel"
+		"font"		"HoboBody"
+		"labelText"		"%bottles%"
+		"textAlignment"		"north-east"
+		"xpos"		"100"
+		"ypos"		"39"
+		"wide"		"30"
+		"tall"		"20"
+		"fgcolor"		"HoboWhite"
+	}
+}

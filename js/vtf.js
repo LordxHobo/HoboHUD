@@ -1,7 +1,7 @@
 // hoboHUD's textures are uncompressed BGRA8888 VTFs (one frame, no mipmaps), so recolouring is a
 // pass over the pixels with the header kept as it is.
 
-import { hex2rgb } from './settings.js?v=3a7402d729';
+import { hex2rgb } from './settings.js?v=3e128d726f';
 
 // hoboHUD's own colours, as drawn into its textures
 const SRC = {

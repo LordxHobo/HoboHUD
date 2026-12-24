@@ -1,9 +1,9 @@
 // Live preview of the in-game HUD, drawn in TF2's units: 480 tall, width by screen shape.
 // Positions come from hoboHUD's .res files (hudlayout.res and the element files).
 
-import { recolourVtf, vtfToCanvas } from './vtf.js?v=b4f6fe8cc7';
-import { hex2rgb, mix, rgb2hex, texOpacity } from './settings.js?v=b4f6fe8cc7';
-import { BLOCKS, blocksFor, rectOf } from './layout.js?v=b4f6fe8cc7';
+import { recolourVtf, vtfToCanvas } from './vtf.js?v=3a7402d729';
+import { hex2rgb, mix, rgb2hex, texOpacity } from './settings.js?v=3a7402d729';
+import { BLOCKS, blocksFor, rectOf } from './layout.js?v=3a7402d729';
 
 const TEX = 'materials/vgui/replay/thumbnails/hobohud/';
 const NEEDED = ['hud_box', 'hud_box_blu', 'teamstatus_timer', 'teamstatus_red', 'teamstatus_blu',
@@ -31,15 +31,16 @@ export class Preview {
   async load() {
     const bg = new Image();
     const bgReady = new Promise(res => { bg.onload = res; bg.onerror = res; });
-    bg.src = 'img/preview_bg.jpg?v=b4f6fe8cc7';
+    bg.src = 'img/preview_bg.jpg?v=3a7402d729';
+    this.mvmBg = new Image(); this.mvmBg.src = 'img/preview_mvm.jpg';
     this.menuBg = {};
-    for (const t of ['day', 'night']) { const im = new Image(); im.src = `img/menu_${t}.jpg?v=b4f6fe8cc7`; this.menuBg[t] = im; }
+    for (const t of ['day', 'night']) { const im = new Image(); im.src = `img/menu_${t}.jpg?v=3a7402d729`; this.menuBg[t] = im; }
     // fonts: Cute Pixel (body), Tiny5 drawn at Daydream's measured sizes (headings)
-    const cute = new FontFace('hobo-cutepixel', 'url(fonts/CutePixel.ttf?v=b4f6fe8cc7)');
+    const cute = new FontFace('hobo-cutepixel', 'url(fonts/CutePixel.ttf?v=3a7402d729)');
     await cute.load().then(ff => document.fonts.add(ff)).catch(() => {});
-    this.dd = await (await fetch('fonts/daydream-metrics.json?v=b4f6fe8cc7')).json();
+    this.dd = await (await fetch('fonts/daydream-metrics.json?v=3a7402d729')).json();
     // stand-in letters drawn as shapes (Tiny5 outlines), not as a font: the same on every system
-    const sg = await (await fetch('fonts/standin-glyphs.json?v=b4f6fe8cc7')).json();
+    const sg = await (await fetch('fonts/standin-glyphs.json?v=3a7402d729')).json();
     this.standin = Object.fromEntries(Object.entries(sg.glyphs).map(([ch, gl]) => [ch, { a: gl.a, path: gl.d ? new Path2D(gl.d) : null }]));
     await Promise.all(NEEDED.map(async n => { this.raw[n] = await this.fetchBytes(TEX + n + '.vtf'); }));
     await bgReady;
@@ -84,11 +85,12 @@ export class Preview {
       this.overlay(g);
       return;
     }
-    this.blocks = blocksFor(this.modeName, state.optOn);
+    this.mvm = state.game === 'mvm';
+    this.blocks = blocksFor(this.modeName, state.optOn, state.game);
     this.rects = Object.fromEntries(BLOCKS.map(b => [b.id, this.rect(b)]));
 
     this.scene(g, W, H);
-    this.topBar(g, W);
+    if (this.mvm) this.mvmParts(g); else this.topBar(g, W);
     this.killfeed(g, W);
     this.chat(g);
     this.targetId(g, W);
@@ -98,7 +100,7 @@ export class Preview {
     this.meter(g);
     if (state.optOn('crosshair_uber') === 'on') this.uberBar(g);
     if (!this.mini && state.optOn('killstreak') === 'on') this.killstreak(g);
-    if (this.shown(BLOCKS.find(b => b.id === 'canteen'))) this.canteen(g);
+    if (this.mvm) this.canteen(g);
     this.healNumber(g);
     this.overlay(g);
   }
@@ -138,7 +140,7 @@ export class Preview {
 
   // parts that only show in some games (MvM canteen): drawn when their preview switch is on or
   // while selected
-  shown(b) { return !b.show || this.state.showExtra[b.show] || this.state.selected === b.id; }
+  shown(b) { return true; }
 
   // which block is under a point (TF2 units), topmost first
   hit(x, y) {
@@ -236,12 +238,14 @@ export class Preview {
 
   // ---------------------------------------------------------------- scene
   scene(g, W, H) {
-    if (this.bg) {
+    const bgImg = this.mvm && this.mvmBg.complete && this.mvmBg.naturalWidth ? this.mvmBg : this.bg;
+    if (bgImg) {
       // cover the screen, cropping the sides on narrower shapes
-      const ir = this.bg.naturalWidth / this.bg.naturalHeight, sr = W / H;
-      let sw = this.bg.naturalWidth, sh = this.bg.naturalHeight, sx = 0, sy = 0;
-      if (ir > sr) { sw = sh * sr; sx = (this.bg.naturalWidth - sw) / 2; } else { sh = sw / sr; sy = (this.bg.naturalHeight - sh) / 2; }
-      g.drawImage(this.bg, sx, sy, sw, sh, 0, 0, W, H);
+      const im = bgImg;
+      const ir = im.naturalWidth / im.naturalHeight, sr = W / H;
+      let sw = im.naturalWidth, sh = im.naturalHeight, sx = 0, sy = 0;
+      if (ir > sr) { sw = sh * sr; sx = (im.naturalWidth - sw) / 2; } else { sh = sw / sr; sy = (im.naturalHeight - sh) / 2; }
+      g.drawImage(im, sx, sy, sw, sh, 0, 0, W, H);
     } else {
       g.fillStyle = '#4a4440'; g.fillRect(0, 0, W, H);
     }
@@ -370,6 +374,34 @@ export class Preview {
   killstreak(g) {
     const R = this.rects.killstreak;
     this.text(g, '7', 'head', 'HoboXS', this.col('text'), R.x, R.y, R.w, R.h, 'right');
+  }
+
+  // Mann vs. Machine: wave bar, credits, ready-up hint and countdown, boss health bar
+  mvmParts(g) {
+    const R = this.rects;
+    const w = R.mvmWave;
+    this.nine(g, 'panel_neutral', w.x, w.y, w.w, w.h);
+    this.text(g, 'wave 3 / 7', 'head', 'HoboS', this.col('text'), w.x, w.y + 4, w.w, 15);
+    g.fillStyle = this.rgba(this.col('dim'), 200 / 255); g.fillRect(w.x + 60, w.y + 18, 80, 5);
+    g.fillStyle = this.col('accent'); g.fillRect(w.x + 60, w.y + 18, 52, 5);
+    // robot icons under the bar are the game's own
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = 'rgba(20,20,20,.75)'; g.fillRect(w.x + 22 + i * 27, w.y + 38, 22, 22);
+      g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(w.x + 28 + i * 27, w.y + 42, 10, 12);
+    }
+    const c = R.mvmCredits;
+    g.fillStyle = this.col('outline'); g.fillRect(c.x, c.y, c.w, c.h);
+    g.fillStyle = this.rgba(this.col('panel'), 235 / 255); g.fillRect(c.x + 1, c.y + 1, c.w - 2, c.h - 2);
+    this.text(g, '$450', 'body', 'HoboTimer', this.col('text'), c.x, c.y + 1, c.w, c.h);
+    const r = R.mvmReady;
+    this.text(g, 'Press F4 to ready up', 'body', 'HoboBody', this.col('text'), r.x, r.y, r.w, r.h);
+    const d = R.mvmCountdown;
+    this.nine(g, 'panel_neutral', d.x, d.y, d.w, d.h);
+    this.text(g, '10', 'head', 'HoboXL', this.col('text'), d.x, d.y, d.w, d.h);
+    const b = R.mvmBoss;
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(b.x + 12, b.y + 14, 176, 22);
+    g.fillStyle = '#7bc043'; g.fillRect(b.x + 15, b.y + 16, 120, 18);
+    g.strokeStyle = '#c9b78a'; g.lineWidth = 2; g.strokeRect(b.x + 12, b.y + 14, 176, 22);
   }
 
   // MvM canteen: hint on top, icon + charges under it

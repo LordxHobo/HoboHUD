@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>hoboHUD customizer</title>
-<link rel="stylesheet" href="css/style.css?v=b4f6fe8cc7">
+<link rel="stylesheet" href="css/style.css?v=3a7402d729">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%23d84040%27/%3E%3Cpath d=%27M4 4v8M4 8h8M12 4v8%27 stroke=%27white%27 stroke-width=%272%27/%3E%3C/svg%3E">
 </head>
 <body>
@@ -24,6 +24,10 @@
         <button data-ctx="menu" class="on">At the menu</button>
         <button data-ctx="match">In a match</button>
       </div>
+      <div class="seg hud-only" id="gameSeg" role="group" aria-label="Game mode">
+        <button data-game="normal" class="on">Normal match</button>
+        <button data-game="mvm">MvM</button>
+      </div>
       <div class="seg hud-only" id="teamSeg" role="group" aria-label="Preview team">
         <button data-team="red" class="on">Red team</button>
         <button data-team="blu">Blu team</button>
@@ -42,7 +46,6 @@
         <button data-aspect="16:10">16:10</button>
         <button data-aspect="4:3">4:3</button>
       </div>
-      <label class="check hud-only"><input type="checkbox" id="showCanteen"> Show MvM canteen</label>
       <label class="check hud-only"><input type="checkbox" id="showBlocks"> Show movable parts</label>
     </div>
     <div class="canvas-wrap"><canvas id="preview" tabindex="0" aria-label="HUD preview. Drag parts of the HUD to move them; arrow keys nudge the selected part."></canvas></div>
@@ -114,7 +117,7 @@
   </aside>
 </main>
 
-<script src="js/vendor/jszip.min.js?v=b4f6fe8cc7"></script>
-<script type="module" src="js/app.js?v=b4f6fe8cc7"></script>
+<script src="js/vendor/jszip.min.js?v=3a7402d729"></script>
+<script type="module" src="js/app.js?v=3a7402d729"></script>
 </body>
 </html>

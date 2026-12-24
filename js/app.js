@@ -1,11 +1,11 @@
-import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=b4f6fe8cc7';
-import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=b4f6fe8cc7';
-import { recolourVtf } from './vtf.js?v=b4f6fe8cc7';
-import { fontFamily, fontMetrics } from './fontname.js?v=b4f6fe8cc7';
-import { Preview } from './preview.js?v=b4f6fe8cc7';
-import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=b4f6fe8cc7';
-import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=b4f6fe8cc7';
-import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=b4f6fe8cc7';
+import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=3a7402d729';
+import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=3a7402d729';
+import { recolourVtf } from './vtf.js?v=3a7402d729';
+import { fontFamily, fontMetrics } from './fontname.js?v=3a7402d729';
+import { Preview } from './preview.js?v=3a7402d729';
+import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=3a7402d729';
+import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=3a7402d729';
+import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=3a7402d729';
 
 const HUD = 'hud/hoboHUD/';
 const STORE = 'hobohud-customizer-v1';
@@ -39,7 +39,7 @@ function shareable() {
   const { format, colours, sizes, positions, mode, options, videos, backgrounds } = state;
   return { format, colours, sizes, positions, mode, options, videos: videos !== false, backgrounds: backgrounds || {} };
 }
-const ui = { selected: null, showBlocks: false, view: 'hud', hp: 'normal', menuCtx: 'menu' };
+const ui = { selected: null, showBlocks: false, view: 'hud', hp: 'normal', menuCtx: 'menu', game: 'normal' };
 
 async function fetchBytes(path) {
   const r = await fetch(HUD + path + (manifest && manifest.build ? `?v=${manifest.build}` : ''));
@@ -59,7 +59,7 @@ function redraw() {
                    teamStatus: choiceOf(manifest, state.options, 'team_status') !== 'off',
                    chatTall: choiceOf(manifest, state.options, 'chat_font') === 'big' ? 14 : 11,
                    selected: ui.selected, showBlocks: ui.showBlocks,
-                   view: ui.view, hp: ui.hp, optOn, menuBg: optOn('menu_bg'), showExtra: { canteen: ui.showCanteen },
+                   view: ui.view, hp: ui.hp, optOn, menuBg: optOn('menu_bg'), game: ui.game,
                    menuCtx: ui.menuCtx, menuLayout: layoutOf(optOn('menu_bg')), menuBlocks: currentBlocks(),
                    fonts: { head: fonts.head, body: fonts.body }, backgrounds: state.backgrounds || {} });
   });
@@ -263,15 +263,17 @@ const W = () => preview.W || 480 * 16 / 9;
 const MODE = () => ui.view === 'menu' ? layoutOf(optOn('menu_bg')) : (state.mode || 'normal');
 function currentBlocks() {
   if (ui.view === 'menu') return MENU_PARTS.filter(p => !p.where || p.where === ui.menuCtx);
-  return blocksFor(state.mode || 'normal', optOn);
+  return blocksFor(state.mode || 'normal', optOn, ui.game);
 }
 const optOn = name => choiceOf(manifest, state.options, name);
 
 // store a block's spot from its top-left corner (absolute units); the anchors follow the screen third
 function placeAbs(b, x, y) {
   const mode = MODE(), cur = posOf(state, b, mode);
-  [x, y] = [Math.max(0, Math.min(W() - b.w, x)), Math.max(0, Math.min(H - b.h, y))];
+  const x0 = b.inX ? W() / 2 + b.inX[0] : 0, x1 = b.inX ? W() / 2 + b.inX[1] : W();
+  [x, y] = [Math.max(x0, Math.min(x1 - b.w, x)), Math.max(0, Math.min(H - b.h, y))];
   const a = anchorsFor(x, y, b.w, b.h, W());
+  if (b.lockAx) a.ax = b.lockAx;
   const p = b.axes === 'y'
     ? { ax: cur.ax, x: cur.x, ay: a.ay, y: Math.round(fromAbs(a.ay, y, H)) }
     : { ax: a.ax, x: Math.round(fromAbs(a.ax, x, W())), ay: a.ay, y: Math.round(fromAbs(a.ay, y, H)) };
@@ -289,6 +291,8 @@ function absOf(b) {
 const RELATED = {
   health: [['sizerow-numbers', 'Text size']],
   canteen: [['sizerow-menu', 'Text size']],
+  mvmWave: [['sizerow-menu', 'Text size']], mvmCredits: [['sizerow-timer', 'Text size']],
+  mvmReady: [['sizerow-body', 'Text size']], mvmCountdown: [['sizerow-menu', 'Text size']],
   ammo: [['sizerow-numbers', 'Text size'], ['sizerow-reserve', 'Reserve size']],
   minHealth: [['sizerow-mini', 'Text size']], minAmmo: [['sizerow-mini', 'Text size']],
   topbar: [['sizerow-timer', 'Timer size']],
@@ -339,7 +343,8 @@ function buildPositions() {
     const which = ui.view === 'menu'
       ? `the ${MODE() === 'flat' ? 'flat' : 'day / night'} main menu's positions (switch the background under HUD options for the other layout)`
       : `the ${MODE() === 'min' ? 'minimal' : 'normal'} HUD's positions`;
-    p.textContent = `Pick a part here or click it in the preview, then drag it, type a position or change its background. These are ${which}.`;
+    p.textContent = `Pick a part here or click it in the preview, then drag it, type a position or change its background. These are ${which}.` +
+      (ui.view === 'hud' && ui.game === 'mvm' ? ' In MvM, health, ammo and the other shared parts keep their normal-match positions: TF2 has no MvM-only setting for them.' : '');
     box.appendChild(p);
     if (ui.view === 'hud') {
       const o = document.createElement('div'); o.className = 'other-bgs';
@@ -597,7 +602,7 @@ async function download() {
 
 // ------------------------------------------------------------------ start
 async function start() {
-  manifest = await (await fetch('hud/manifest.json?v=b4f6fe8cc7')).json();
+  manifest = await (await fetch('hud/manifest.json?v=3a7402d729')).json();
   loadSharedLink();
   setMenuDefaults(manifest);
   registerParts(MENU_PARTS);
@@ -613,7 +618,7 @@ async function start() {
   seg('#modeSeg', 'mode', m => { state.mode = m; save(); buildPositions(); redraw(); });
   setSeg('#modeSeg', 'mode', state.mode || 'normal');
   $('#showBlocks').addEventListener('change', e => { ui.showBlocks = e.target.checked; redraw(); });
-  $('#showCanteen').addEventListener('change', e => { ui.showCanteen = e.target.checked; redraw(); });
+  seg('#gameSeg', 'game', g => { ui.game = g; ui.selected = null; buildPositions(); redraw(); });
   $('#resetPositions').addEventListener('click', () => { state.positions = {}; changed(); buildPositions(); });
   setupDrag();
   setSeg('#formatSeg', 'format', state.format);

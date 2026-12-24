@@ -1,4 +1,4 @@
-// hoboHUD - ready-up countdown (MvM / tournament): hoboHUD panel and font
+// hoboHUD - ready-up countdown and MvM ready hint: hoboHUD panel and fonts
 #base "hobo_base/hudtournament.res"
 
 "Resource/UI/HudTournament.res"
@@ -11,6 +11,11 @@
 		"draw_corner_height"		"3"
 		"image"		"replay/thumbnails/hobohud/panel_neutral"
 		"zpos"		"4"
+		"if_mvm"
+		{
+			"xpos"		"c-20"
+			"ypos"		"r55"
+		}
 	}
 	"CountdownLabel"
 	{
@@ -23,6 +28,11 @@
 		{
 			"font"		"HoboXL"
 			"fgcolor"		"HoboWhite"
+		}
+		"if_mvm"
+		{
+			"xpos"		"c-20"
+			"ypos"		"r55"
 		}
 	}
 	"CountdownLabelShadow"
@@ -37,6 +47,31 @@
 		"if_readymode"
 		{
 			"visible"		"0"
+		}
+	}
+	"TournamentInstructionsLabel"
+	{
+		"if_mvm"
+		{
+			"font"		"HoboBody"
+			"fgcolor"		"HoboWhite"
+			"xpos"		"c-95"
+			"ypos"		"105"
+		}
+	}
+	"TournamentInstructionsLabelShadow"
+	{
+		"if_mvm"
+		{
+			"visible"		"0"
+		}
+	}
+	"TournamentReadyHintIcon"
+	{
+		"if_mvm"
+		{
+			"xpos"		"c-84"
+			"ypos"		"101"
 		}
 	}
 }

@@ -1,9 +1,9 @@
 {
-"version": "v1.2.4",
+"version": "v1.2.5",
 "files": [
 [
 "CHANGELOG.md",
-50798
+51207
 ],
 [
 "README.md",
@@ -452,6 +452,22 @@
 [
 "materials/vgui/replay/thumbnails/hobohud/back_esc.vtf",
 131152
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/bar_accent.vmt",
+178
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/bar_accent.vtf",
+1104
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/bar_dim.vmt",
+175
+],
+[
+"materials/vgui/replay/thumbnails/hobohud/bar_dim.vtf",
+1104
 ],
 [
 "materials/vgui/replay/thumbnails/hobohud/blank.vmt",
@@ -1278,6 +1294,10 @@
 2293
 ],
 [
+"resource/ui/hobo_base/hudcurrencyaccount.res",
+1144
+],
+[
 "resource/ui/hobo_base/hudhealthaccount.res",
 315
 ],
@@ -1288,6 +1308,10 @@
 [
 "resource/ui/hobo_base/hudkillstreaknotice.res",
 607
+],
+[
+"resource/ui/hobo_base/hudmannvsmachinestatus.res",
+4763
 ],
 [
 "resource/ui/hobo_base/hudobjectivekothtimepanel.res",
@@ -1358,6 +1382,10 @@
 12896
 ],
 [
+"resource/ui/hobo_base/mvminworldcurrency.res",
+1414
+],
+[
 "resource/ui/hobo_base/pvpcasualrankpanel.res",
 222
 ],
@@ -1400,6 +1428,10 @@
 [
 "resource/ui/hobo_base/training/offlinepractice/practicemodeselection.res",
 3518
+],
+[
+"resource/ui/hobo_base/wavestatuspanel.res",
+2628
 ],
 [
 "resource/ui/hobo_base/winpanel.res",
@@ -1452,6 +1484,10 @@
 [
 "resource/ui/hudbowcharge.res",
 481
+],
+[
+"resource/ui/hudcurrencyaccount.res",
+409
 ],
 [
 "resource/ui/huddamageaccount.res",
@@ -1562,6 +1598,10 @@
 395
 ],
 [
+"resource/ui/hudmannvsmachinestatus.res",
+541
+],
+[
 "resource/ui/hudmatchstatus.res",
 16657
 ],
@@ -1599,7 +1639,7 @@
 ],
 [
 "resource/ui/hudtournament.res",
-724
+1139
 ],
 [
 "resource/ui/intromenu.res",
@@ -1674,6 +1714,10 @@
 510
 ],
 [
+"resource/ui/mvminworldcurrency.res",
+476
+],
+[
 "resource/ui/objectivestatusescort.res",
 9768
 ],
@@ -1728,6 +1772,10 @@
 [
 "resource/ui/training/offlinepractice/practicemodeselection.res",
 1239
+],
+[
+"resource/ui/wavestatuspanel.res",
+920
 ],
 [
 "resource/ui/winpanel.res",
@@ -1967,6 +2015,18 @@
 "team": null,
 "w": 512,
 "h": 64,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/bar_accent.vtf": {
+"team": null,
+"w": 16,
+"h": 16,
+"hsize": 80
+},
+"materials/vgui/replay/thumbnails/hobohud/bar_dim.vtf": {
+"team": null,
+"w": 16,
+"h": 16,
 "hsize": 80
 },
 "materials/vgui/replay/thumbnails/hobohud/blank.vtf": {
@@ -2409,5 +2469,5 @@
 }
 }
 ],
-"build": "b4f6fe8cc7"
+"build": "3a7402d729"
 }

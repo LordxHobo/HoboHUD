@@ -15,9 +15,9 @@ export const H = 480;
 // w / h: the block's size in the preview. x / y: default position.
 // targets: the panels that move with it.  opt: only shown while that HUD option is on.
 export const BLOCKS = [
-  { id: 'topbar', label: 'Timer + team boxes', mode: 'normal', w: 364, h: 41, x: 'c-181', y: '2', topbar: true,
+  { id: 'topbar', label: 'Timer + team boxes', mode: 'normal', noMvm: true, w: 364, h: 41, x: 'c-181', y: '2', topbar: true,
     hint: 'Moves the KOTH timers too' },
-  { id: 'timer', label: 'Timer', mode: 'min', w: 66, h: 26, x: 'c-33', y: '17', topbar: true,
+  { id: 'timer', label: 'Timer', mode: 'min', noMvm: true, w: 66, h: 26, x: 'c-33', y: '17', topbar: true,
     hint: 'The minimal HUD hides the team boxes. Moves the KOTH timers too' },
   { id: 'health', label: 'Health', mode: 'normal', w: 95, h: 41, x: 'c-143', y: '393',
     targets: [{ file: 'resource/ui/hudplayerhealth.res', block: 'HudPlayerHealth' }] },
@@ -30,7 +30,7 @@ export const BLOCKS = [
   { id: 'meter', label: 'Item meter', hint: 'Charge meters for most weapons', w: 90, h: 30, x: 'c-45', y: '400',
     meters: true },
   { id: 'canteen', label: 'MvM canteen', hint: 'Power-up canteen and its hint (Mann vs. Machine)', w: 220, h: 30,
-    x: 'c-206', y: '361', show: 'canteen',
+    x: 'c-206', y: '361', game: 'mvm',
     targets: [{ file: 'resource/ui/huditemeffectmeter_powerupbottle.res', block: 'HudItemEffectMeter' }] },
   { id: 'uber', label: 'Uber bar', opt: ['crosshair_uber', 'on'], hint: 'Medic: ubercharge bar by the crosshair',
     w: 40, h: 2, x: 'c-20', y: 'c14',
@@ -50,11 +50,32 @@ export const BLOCKS = [
     w: 132, h: 24, x: 'c-66', y: '294',
     targets: [{ file: 'scripts/hudlayout.res', block: 'CSecondaryTargetID' }] },
 ];
+// Mann vs. Machine only (the preview's MvM view). The ready-up parts sit in a 500-wide panel centred
+// on the screen, so they count from the centre and stay within it (inX: -250..250).
+BLOCKS.push(
+  { id: 'mvmWave', label: 'Wave bar', game: 'mvm', w: 200, h: 35, x: 'c-150', y: '2',
+    hint: 'Wave count, robot icons and progress',
+    targets: [{ file: 'resource/ui/hudmannvsmachinestatus.res', block: 'WaveStatusPanel' }] },
+  { id: 'mvmCredits', label: 'Credits', game: 'mvm', w: 60, h: 18, x: '26', y: 'r29',
+    targets: [{ file: 'scripts/hudlayout.res', block: 'CurrencyStatusPanel' }] },
+  { id: 'mvmReady', label: 'Ready-up hint', game: 'mvm', w: 190, h: 20, x: 'c-95', y: '105', lockAx: 'c', inX: [-250, 250],
+    hint: '"Press F4 to ready up", between waves',
+    targets: [{ file: 'resource/ui/hudtournament.res', block: 'TournamentInstructionsLabel/if_mvm' },
+              { file: 'resource/ui/hudtournament.res', block: 'TournamentReadyHintIcon/if_mvm' }] },
+  { id: 'mvmCountdown', label: 'Ready-up countdown', game: 'mvm', w: 40, h: 40, x: 'c-20', y: 'r55', lockAx: 'c', inX: [-250, 250],
+    hint: 'Counts down once everyone is ready',
+    targets: [{ file: 'resource/ui/hudtournament.res', block: 'CountdownBG/if_mvm' },
+              { file: 'resource/ui/hudtournament.res', block: 'CountdownLabel/if_mvm' }] },
+  { id: 'mvmBoss', label: 'Boss health bar', game: 'mvm', w: 200, h: 50, x: 'c-100', y: '42',
+    hint: 'Tanks and bosses (Halloween bosses use it too)',
+    targets: [{ file: 'scripts/hudlayout.res', block: 'HudBossHealth' }] },
+);
 export const byId = Object.fromEntries(BLOCKS.map(b => [b.id, b]));
 
 // blocks shown for a HUD mode, given which HUD options are on
-export function blocksFor(mode, optOn = () => true) {
-  return BLOCKS.filter(b => (!b.mode || b.mode === mode) && (!b.opt || optOn(b.opt[0]) === b.opt[1]));
+export function blocksFor(mode, optOn = () => true, game = 'normal') {
+  return BLOCKS.filter(b => (!b.mode || b.mode === mode) && (!b.opt || optOn(b.opt[0]) === b.opt[1]) &&
+    (game === 'mvm' ? !b.noMvm : b.game !== 'mvm'));
 }
 
 // the key a block's position is stored under: blocks in both HUDs keep one per mode

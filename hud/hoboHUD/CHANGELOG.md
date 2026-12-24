@@ -1,5 +1,9 @@
 # hoboHUD changelog
 
+## v1.2.5
+- Daydream stand-in: "$" added (the demo has none).
+- Mann vs. Machine, in a match: the wave bar (hoboHUD panel, Daydream wave count, flat accent progress bar), your credits (timer font on a dark box with the cream outline, like the timer box), dropped-cash tags, the "press F4 to ready up" hint and the server-change message are restyled. The MvM ready-up countdown has its own MvM-only position.
+
 ## v1.2.4
 - Ready-up countdown (MvM after pressing F4, tournament and pre-round countdowns): hoboHUD's panel with the number in Daydream instead of TF2's red box and serif font.
 

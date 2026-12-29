@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>hoboHUD customizer</title>
-<link rel="stylesheet" href="css/style.css?v=a3d1bab523">
+<link rel="stylesheet" href="css/style.css?v=c34ce637b9">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%23d84040%27/%3E%3Cpath d=%27M4 4v8M4 8h8M12 4v8%27 stroke=%27white%27 stroke-width=%272%27/%3E%3C/svg%3E">
 </head>
 <body>
@@ -46,19 +46,6 @@
         <button data-aspect="16:10">16:10</button>
         <button data-aspect="4:3">4:3</button>
       </div>
-      <label class="check hud-only"><input type="checkbox" id="showBlocks"> Show movable parts</label>
-      <label class="check"><input type="checkbox" id="grid"> Grid</label>
-      <select id="gridSize" class="grid-size" aria-label="Grid size (HUD units)" title="Grid size, in HUD units">
-        <option value="5">5</option><option value="10" selected>10</option><option value="20">20</option><option value="40">40</option>
-      </select>
-      <label class="check"><input type="checkbox" id="snap"> Snap to grid</label>
-      <label class="check"><input type="checkbox" id="snapParts"> Snap to parts</label>
-      <span class="zoom" role="group" aria-label="Zoom">
-        <button id="zoomOut" title="Zoom out (Ctrl + -)" aria-label="Zoom out">−</button>
-        <span id="zoomLevel" aria-live="polite">100%</span>
-        <button id="zoomIn" title="Zoom in (Ctrl + +)" aria-label="Zoom in">+</button>
-        <button id="zoomFit" title="Fit the whole screen (Ctrl + 0)">Fit</button>
-      </span>
     </div>
     <div class="canvas-wrap"><canvas id="preview" tabindex="0" aria-label="HUD preview. Drag parts of the HUD to move them; arrow keys nudge the selected part."></canvas></div>
     <p class="muted small">Drag parts of the HUD to move them (hold Shift to keep them on the same line; arrow keys nudge the selected part, Shift + arrows by 10). With Snap to grid on, a dragged part's nearest edge or middle jumps to the closest grid line; with Snap to parts on, it lines up with other parts' edges and middles and the screen's centre (pink guide lines). Hold Alt while dragging to place it freely. Zoom with Ctrl + scroll or the zoom buttons; while zoomed in, scroll, Space + drag or middle-drag to move around.
@@ -66,6 +53,7 @@
       The preview is close to the real thing, but TF2 draws text a little differently from a browser.</p>
   </section>
 
+  <div class="side">
   <aside class="panel">
     <details>
       <summary>Format</summary>
@@ -127,9 +115,31 @@
       <p class="muted small">Unzip into <code>tf/custom/</code> so you get <code>tf/custom/hoboHUD/</code>.</p>
     </div>
   </aside>
+  <section class="panel tools" aria-label="Preview tools">
+    <h2>Preview tools</h2>
+    <label class="check hud-only"><input type="checkbox" id="showBlocks"> Show movable parts</label>
+    <div class="tool-row">
+      <label class="check"><input type="checkbox" id="grid"> Grid</label>
+      <select id="gridSize" class="grid-size" aria-label="Grid size (HUD units)" title="Grid size, in HUD units">
+        <option value="5">5</option><option value="10" selected>10</option><option value="20">20</option><option value="40">40</option>
+      </select>
+      <span class="muted small">units</span>
+    </div>
+    <label class="check"><input type="checkbox" id="snap"> Snap to grid</label>
+    <label class="check"><input type="checkbox" id="snapParts"> Snap to parts</label>
+    <div class="tool-row zoom" role="group" aria-label="Zoom">
+      <span class="tool-label">Zoom</span>
+      <button id="zoomOut" title="Zoom out (Ctrl + -)" aria-label="Zoom out">−</button>
+      <span id="zoomLevel" aria-live="polite">100%</span>
+      <button id="zoomIn" title="Zoom in (Ctrl + +)" aria-label="Zoom in">+</button>
+      <button id="zoomFit" title="Fit the whole screen (Ctrl + 0)">Fit</button>
+      <span class="muted small">or Ctrl + scroll</span>
+    </div>
+  </section>
+  </div>
 </main>
 
-<script src="js/vendor/jszip.min.js?v=a3d1bab523"></script>
-<script type="module" src="js/app.js?v=a3d1bab523"></script>
+<script src="js/vendor/jszip.min.js?v=c34ce637b9"></script>
+<script type="module" src="js/app.js?v=c34ce637b9"></script>
 </body>
 </html>

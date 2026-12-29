@@ -1,11 +1,11 @@
-import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=c34ce637b9';
-import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=c34ce637b9';
-import { recolourVtf } from './vtf.js?v=c34ce637b9';
-import { fontFamily, fontMetrics } from './fontname.js?v=c34ce637b9';
-import { Preview } from './preview.js?v=c34ce637b9';
-import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=c34ce637b9';
-import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=c34ce637b9';
-import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=c34ce637b9';
+import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=6fbc46bde6';
+import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=6fbc46bde6';
+import { recolourVtf } from './vtf.js?v=6fbc46bde6';
+import { fontFamily, fontMetrics } from './fontname.js?v=6fbc46bde6';
+import { Preview } from './preview.js?v=6fbc46bde6';
+import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=6fbc46bde6';
+import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=6fbc46bde6';
+import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=6fbc46bde6';
 
 const HUD = 'hud/hoboHUD/';
 const STORE = 'hobohud-customizer-v1';
@@ -84,6 +84,7 @@ function redraw() {
   queued = true;
   requestAnimationFrame(() => {
     queued = false;
+    fitCanvas();
     preview.draw({ colours: state.colours, sizes: state.sizes, talls, groupOf,
                    mode: state.mode || 'normal', positions: state.positions || {},
                    teamStatus: choiceOf(manifest, state.options, 'team_status') !== 'off',
@@ -95,6 +96,14 @@ function redraw() {
   });
 }
 function changed() { save(); redraw(); }
+// fit the preview into the room its box has (when the page is laid out to fit the window)
+function fitCanvas() {
+  const cv = $('#preview'), wrap = cv.parentElement;
+  if (getComputedStyle(wrap).display !== 'flex') { cv.style.width = ''; return; }
+  const aspect = preview.aspect || 16 / 9;
+  const w = Math.floor(Math.min(wrap.clientWidth, wrap.clientHeight * aspect));
+  cv.style.width = Math.max(200, w - 2) + 'px';
+}
 
 // ------------------------------------------------------------------ controls
 function seg(id, key, onPick) {
@@ -733,7 +742,7 @@ async function download() {
 
 // ------------------------------------------------------------------ start
 async function start() {
-  manifest = await (await fetch('hud/manifest.json?v=c34ce637b9')).json();
+  manifest = await (await fetch('hud/manifest.json?v=6fbc46bde6')).json();
   loadSharedLink();
   setMenuDefaults(manifest);
   registerParts(MENU_PARTS);
@@ -785,6 +794,8 @@ async function start() {
   vid.addEventListener('change', () => { state.videos = vid.checked; buildOptions(); changed(); });
   setupSharing();
   window.addEventListener('resize', redraw);
+  // the tips under the preview open and close: refit
+  if (window.ResizeObserver) new ResizeObserver(() => redraw()).observe($('#preview').parentElement);
   redraw();
 }
 

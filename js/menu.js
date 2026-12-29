@@ -3,7 +3,7 @@
 // the linked menu_dash option (top bar chat button and party slots), as compact KeyValues text
 // like  x{HoboLogo{xpos c-105 ypos 221} ...}.
 
-import { parse as parseXY, fmt, toAbs, fromAbs, H } from './layout.js?v=c34ce637b9';
+import { parse as parseXY, fmt, toAbs, fromAbs, H } from './layout.js?v=6fbc46bde6';
 
 // where: 'menu' (main menu only), 'match' (Escape menu in a match only), absent (both)
 // els: the panels that move together; the first one sets the part's position.  w / h: preview size.

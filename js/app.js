@@ -1,11 +1,11 @@
-import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=498e1a73de';
-import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=498e1a73de';
-import { recolourVtf } from './vtf.js?v=498e1a73de';
-import { fontFamily, fontMetrics } from './fontname.js?v=498e1a73de';
-import { Preview } from './preview.js?v=498e1a73de';
-import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=498e1a73de';
-import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=498e1a73de';
-import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=498e1a73de';
+import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=8759af9fd6';
+import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=8759af9fd6';
+import { recolourVtf } from './vtf.js?v=8759af9fd6';
+import { fontFamily, fontMetrics } from './fontname.js?v=8759af9fd6';
+import { Preview } from './preview.js?v=8759af9fd6';
+import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=8759af9fd6';
+import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=8759af9fd6';
+import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=8759af9fd6';
 
 const HUD = 'hud/hoboHUD/';
 const STORE = 'hobohud-customizer-v1';
@@ -39,6 +39,23 @@ function shareable() {
   const { format, colours, sizes, positions, mode, options, videos, backgrounds } = state;
   return { format, colours, sizes, positions, mode, options, videos: videos !== false, backgrounds: backgrounds || {} };
 }
+// grid and snap: a viewing aid kept in this browser only (not part of shared settings)
+const GRID_STORE = 'hobohud-grid';
+const grid = (() => {
+  try { return { on: false, size: 10, snap: false, ...JSON.parse(localStorage.getItem(GRID_STORE) || '{}') }; }
+  catch { return { on: false, size: 10, snap: false }; }
+})();
+function saveGrid() { try { localStorage.setItem(GRID_STORE, JSON.stringify(grid)); } catch {} }
+// move a part's start (x, length w) so whichever of its start, middle or end is closest to a grid
+// line lands on it; lines run every `size` units from `origin` (screen centre sideways, top downwards)
+function snapAxis(v, w, origin, size) {
+  let best = v, gap = Infinity;
+  for (const off of [0, w / 2, w]) {
+    const p = v + off, q = origin + Math.round((p - origin) / size) * size;
+    if (Math.abs(q - p) < gap) { gap = Math.abs(q - p); best = q - off; }
+  }
+  return Math.round(best);
+}
 const ui = { selected: null, showBlocks: false, view: 'hud', hp: 'normal', menuCtx: 'menu', game: 'normal' };
 
 async function fetchBytes(path) {
@@ -61,7 +78,7 @@ function redraw() {
                    mode: state.mode || 'normal', positions: state.positions || {},
                    teamStatus: choiceOf(manifest, state.options, 'team_status') !== 'off',
                    chatTall: choiceOf(manifest, state.options, 'chat_font') === 'big' ? 14 : 11,
-                   selected: ui.selected, showBlocks: ui.showBlocks,
+                   selected: ui.selected, showBlocks: ui.showBlocks, grid: grid.on ? grid.size : 0,
                    view: ui.view, hp: ui.hp, optOn, menuBg: optOn('menu_bg'), game: ui.game,
                    menuCtx: ui.menuCtx, menuLayout: layoutOf(optOn('menu_bg')), menuBlocks: currentBlocks(),
                    fonts: { head: fonts.head, body: fonts.body }, backgrounds: state.backgrounds || {} });
@@ -422,7 +439,14 @@ function setupDrag() {
     let dx = x - drag.sx, dy = y - drag.sy;
     // Shift: stay on the same line, along whichever way the drag has gone furthest
     if (e.shiftKey) { if (Math.abs(dx) >= Math.abs(dy)) dy = 0; else dx = 0; }
-    placeAbs(byId[drag.id], Math.round(drag.ox + dx), Math.round(drag.oy + dy));
+    const b = byId[drag.id];
+    let nx = Math.round(drag.ox + dx), ny = Math.round(drag.oy + dy);
+    // snap to grid (Alt places freely); a part that only moves up and down keeps its x
+    if (grid.snap && !e.altKey) {
+      if (b.axes !== 'y' && dx !== 0) nx = snapAxis(drag.ox + dx, b.w, W() / 2, grid.size);
+      if (dy !== 0) ny = snapAxis(drag.oy + dy, b.h, 0, grid.size);
+    }
+    placeAbs(b, nx, ny);
     redraw();
   });
   const end = () => { if (drag) { drag = null; cv.classList.remove('moving'); save(); buildPositions(); } };
@@ -605,7 +629,7 @@ async function download() {
 
 // ------------------------------------------------------------------ start
 async function start() {
-  manifest = await (await fetch('hud/manifest.json?v=498e1a73de')).json();
+  manifest = await (await fetch('hud/manifest.json?v=8759af9fd6')).json();
   loadSharedLink();
   setMenuDefaults(manifest);
   registerParts(MENU_PARTS);
@@ -621,6 +645,12 @@ async function start() {
   seg('#modeSeg', 'mode', m => { state.mode = m; save(); buildPositions(); redraw(); });
   setSeg('#modeSeg', 'mode', state.mode || 'normal');
   $('#showBlocks').addEventListener('change', e => { ui.showBlocks = e.target.checked; redraw(); });
+  const gridUi = () => { $('#grid').checked = grid.on; $('#snap').checked = grid.snap; $('#gridSize').value = String(grid.size);
+                         $('#gridSize').disabled = !grid.on && !grid.snap; };
+  gridUi();
+  $('#grid').addEventListener('change', e => { grid.on = e.target.checked; saveGrid(); gridUi(); redraw(); });
+  $('#snap').addEventListener('change', e => { grid.snap = e.target.checked; saveGrid(); gridUi(); });
+  $('#gridSize').addEventListener('change', e => { grid.size = +e.target.value || 10; saveGrid(); redraw(); });
   seg('#gameSeg', 'game', g => { ui.game = g; ui.selected = null; buildPositions(); redraw(); });
   $('#resetPositions').addEventListener('click', () => { state.positions = {}; changed(); buildPositions(); });
   setupDrag();

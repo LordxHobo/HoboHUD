@@ -68,6 +68,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .check { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; }
 .stage-bar .check:first-of-type { margin-left: auto; }
 .check input { accent-color: var(--accent); }
+.grid-size { background: var(--band); color: var(--text); border: 1px solid var(--line, #444); border-radius: 4px; padding: 1px 2px; font: inherit; }
+.grid-size:disabled { opacity: .45; }
 canvas { cursor: default; touch-action: none; }
 canvas.can-move { cursor: grab; }
 canvas.moving { cursor: grabbing; }

@@ -1,9 +1,9 @@
 // Live preview of the in-game HUD, drawn in TF2's units: 480 tall, width by screen shape.
 // Positions come from hoboHUD's .res files (hudlayout.res and the element files).
 
-import { recolourVtf, vtfToCanvas } from './vtf.js?v=498e1a73de';
-import { hex2rgb, mix, rgb2hex, texOpacity } from './settings.js?v=498e1a73de';
-import { BLOCKS, blocksFor, rectOf } from './layout.js?v=498e1a73de';
+import { recolourVtf, vtfToCanvas } from './vtf.js?v=8759af9fd6';
+import { hex2rgb, mix, rgb2hex, texOpacity } from './settings.js?v=8759af9fd6';
+import { BLOCKS, blocksFor, rectOf } from './layout.js?v=8759af9fd6';
 
 const TEX = 'materials/vgui/replay/thumbnails/hobohud/';
 const NEEDED = ['hud_box', 'hud_box_blu', 'teamstatus_timer', 'teamstatus_red', 'teamstatus_blu',
@@ -31,16 +31,16 @@ export class Preview {
   async load() {
     const bg = new Image();
     const bgReady = new Promise(res => { bg.onload = res; bg.onerror = res; });
-    bg.src = 'img/preview_bg.jpg?v=498e1a73de';
+    bg.src = 'img/preview_bg.jpg?v=8759af9fd6';
     this.mvmBg = new Image(); this.mvmBg.src = 'img/preview_mvm.jpg';
     this.menuBg = {};
-    for (const t of ['day', 'night']) { const im = new Image(); im.src = `img/menu_${t}.jpg?v=498e1a73de`; this.menuBg[t] = im; }
+    for (const t of ['day', 'night']) { const im = new Image(); im.src = `img/menu_${t}.jpg?v=8759af9fd6`; this.menuBg[t] = im; }
     // fonts: Cute Pixel (body), Tiny5 drawn at Daydream's measured sizes (headings)
-    const cute = new FontFace('hobo-cutepixel', 'url(fonts/CutePixel.ttf?v=498e1a73de)');
+    const cute = new FontFace('hobo-cutepixel', 'url(fonts/CutePixel.ttf?v=8759af9fd6)');
     await cute.load().then(ff => document.fonts.add(ff)).catch(() => {});
-    this.dd = await (await fetch('fonts/daydream-metrics.json?v=498e1a73de')).json();
+    this.dd = await (await fetch('fonts/daydream-metrics.json?v=8759af9fd6')).json();
     // stand-in letters drawn as shapes (Tiny5 outlines), not as a font: the same on every system
-    const sg = await (await fetch('fonts/standin-glyphs.json?v=498e1a73de')).json();
+    const sg = await (await fetch('fonts/standin-glyphs.json?v=8759af9fd6')).json();
     this.standin = Object.fromEntries(Object.entries(sg.glyphs).map(([ch, gl]) => [ch, { a: gl.a, path: gl.d ? new Path2D(gl.d) : null }]));
     await Promise.all(NEEDED.map(async n => { this.raw[n] = await this.fetchBytes(TEX + n + '.vtf'); }));
     await bgReady;
@@ -114,6 +114,7 @@ export class Preview {
 
   // outlines: every movable block when "show" is on, the hovered one, and the selected one
   overlay(g) {
+    this.drawGrid(g);
     const sel = this.state.selected, hov = this.hover;
     for (const b of this.blocks) {
       if (!this.shown(b)) continue;
@@ -136,6 +137,32 @@ export class Preview {
       }
       g.restore();
     }
+  }
+
+  // alignment grid: every `size` units, counted from the screen's centre sideways (as TF2's "c"
+  // positions are) and from the top downwards; the centre lines are brighter. 1 device pixel wide.
+  drawGrid(g) {
+    const size = this.state.grid;
+    if (!size) return;
+    const W = this.W, H = this.H, px = 1 / this.scale, cx = W / 2;
+    const snapPx = v => (Math.round(v * this.scale) + 0.5) / this.scale;
+    g.save();
+    g.lineWidth = px;
+    g.strokeStyle = 'rgba(255,255,255,.16)';
+    g.beginPath();
+    for (let k = Math.ceil(-cx / size); cx + k * size <= W; k++) {
+      if (k === 0) continue;
+      const x = snapPx(cx + k * size); g.moveTo(x, 0); g.lineTo(x, H);
+    }
+    for (let y = size; y < H; y += size) { const yy = snapPx(y); g.moveTo(0, yy); g.lineTo(W, yy); }
+    g.stroke();
+    // centre lines
+    g.strokeStyle = 'rgba(216,64,64,.75)';
+    g.beginPath();
+    g.moveTo(snapPx(cx), 0); g.lineTo(snapPx(cx), H);
+    g.moveTo(0, snapPx(H / 2)); g.lineTo(W, snapPx(H / 2));
+    g.stroke();
+    g.restore();
   }
 
   // parts that only show in some games (MvM canteen): drawn when their preview switch is on or

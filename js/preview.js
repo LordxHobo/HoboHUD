@@ -1,9 +1,9 @@
 // Live preview of the in-game HUD, drawn in TF2's units: 480 tall, width by screen shape.
 // Positions come from hoboHUD's .res files (hudlayout.res and the element files).
 
-import { recolourVtf, vtfToCanvas } from './vtf.js?v=8759af9fd6';
-import { hex2rgb, mix, rgb2hex, texOpacity } from './settings.js?v=8759af9fd6';
-import { BLOCKS, blocksFor, rectOf } from './layout.js?v=8759af9fd6';
+import { recolourVtf, vtfToCanvas } from './vtf.js?v=a3d1bab523';
+import { hex2rgb, mix, rgb2hex, texOpacity } from './settings.js?v=a3d1bab523';
+import { BLOCKS, blocksFor, rectOf } from './layout.js?v=a3d1bab523';
 
 const TEX = 'materials/vgui/replay/thumbnails/hobohud/';
 const NEEDED = ['hud_box', 'hud_box_blu', 'teamstatus_timer', 'teamstatus_red', 'teamstatus_blu',
@@ -31,16 +31,16 @@ export class Preview {
   async load() {
     const bg = new Image();
     const bgReady = new Promise(res => { bg.onload = res; bg.onerror = res; });
-    bg.src = 'img/preview_bg.jpg?v=8759af9fd6';
+    bg.src = 'img/preview_bg.jpg?v=a3d1bab523';
     this.mvmBg = new Image(); this.mvmBg.src = 'img/preview_mvm.jpg';
     this.menuBg = {};
-    for (const t of ['day', 'night']) { const im = new Image(); im.src = `img/menu_${t}.jpg?v=8759af9fd6`; this.menuBg[t] = im; }
+    for (const t of ['day', 'night']) { const im = new Image(); im.src = `img/menu_${t}.jpg?v=a3d1bab523`; this.menuBg[t] = im; }
     // fonts: Cute Pixel (body), Tiny5 drawn at Daydream's measured sizes (headings)
-    const cute = new FontFace('hobo-cutepixel', 'url(fonts/CutePixel.ttf?v=8759af9fd6)');
+    const cute = new FontFace('hobo-cutepixel', 'url(fonts/CutePixel.ttf?v=a3d1bab523)');
     await cute.load().then(ff => document.fonts.add(ff)).catch(() => {});
-    this.dd = await (await fetch('fonts/daydream-metrics.json?v=8759af9fd6')).json();
+    this.dd = await (await fetch('fonts/daydream-metrics.json?v=a3d1bab523')).json();
     // stand-in letters drawn as shapes (Tiny5 outlines), not as a font: the same on every system
-    const sg = await (await fetch('fonts/standin-glyphs.json?v=8759af9fd6')).json();
+    const sg = await (await fetch('fonts/standin-glyphs.json?v=a3d1bab523')).json();
     this.standin = Object.fromEntries(Object.entries(sg.glyphs).map(([ch, gl]) => [ch, { a: gl.a, path: gl.d ? new Path2D(gl.d) : null }]));
     await Promise.all(NEEDED.map(async n => { this.raw[n] = await this.fetchBytes(TEX + n + '.vtf'); }));
     await bgReady;
@@ -71,10 +71,15 @@ export class Preview {
     this.canvas.height = Math.round(H * scale);
     this.canvas.style.aspectRatio = `${W} / ${H}`;
     const g = this.ctx;
-    g.setTransform(scale, 0, 0, scale, 0, 0);
+    // zoom and pan (TF2 units of the visible top-left corner); this.scale is device px per unit
+    const z = this.zoom || 1;
+    this.clampPan(W, H);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = '#000'; g.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    g.setTransform(scale * z, 0, 0, scale * z, -this.panX * scale * z, -this.panY * scale * z);
     g.imageSmoothingEnabled = true;
     g.imageSmoothingQuality = 'high';
-    this.W = W; this.H = H; this.scale = scale;
+    this.W = W; this.H = H; this.scale = scale * z;
     this.mini = state.mode === 'min';
     this.modeName = this.mini ? 'min' : 'normal';
     if (state.view === 'menu') {
@@ -115,25 +120,27 @@ export class Preview {
   // outlines: every movable block when "show" is on, the hovered one, and the selected one
   overlay(g) {
     this.drawGrid(g);
-    const sel = this.state.selected, hov = this.hover;
+    this.drawGuides(g);
+    const sel = this.state.selected, hov = this.hover, k = 1 / (this.zoom || 1);
     for (const b of this.blocks) {
       if (!this.shown(b)) continue;
       const r = this.rects[b.id], on = b.id === sel;
       if (!on && b.id !== hov && !this.state.showBlocks) continue;
       g.save();
-      g.lineWidth = on ? 1.2 : 0.8;
-      g.setLineDash(on ? [] : [3, 2]);
+      const m = 1.5 * k;
+      g.lineWidth = (on ? 1.2 : 0.8) * k;
+      g.setLineDash(on ? [] : [3 * k, 2 * k]);
       g.strokeStyle = on ? '#ffd34d' : 'rgba(255,255,255,.75)';
-      g.strokeRect(r.x - 1.5, r.y - 1.5, r.w + 3, r.h + 3);
+      g.strokeRect(r.x - m, r.y - m, r.w + 2 * m, r.h + 2 * m);
       if (on || b.id === hov) {
-        g.font = '7px system-ui, sans-serif';
-        const label = b.label, tw = g.measureText(label).width + 6;
-        const ly = r.y - 11 < 0 ? r.y + r.h + 2 : r.y - 11;
+        g.font = `${7 * k}px system-ui, sans-serif`;
+        const label = b.label, tw = g.measureText(label).width + 6 * k;
+        const ly = r.y - 11 * k < this.panY ? r.y + r.h + 2 * k : r.y - 11 * k;
         g.fillStyle = on ? '#ffd34d' : 'rgba(0,0,0,.7)';
-        g.fillRect(r.x - 1.5, ly, tw, 9);
+        g.fillRect(r.x - m, ly, tw, 9 * k);
         g.fillStyle = on ? '#000' : '#fff';
         g.textBaseline = 'middle'; g.textAlign = 'left';
-        g.fillText(label, r.x + 1.5, ly + 4.7);
+        g.fillText(label, r.x + m, ly + 4.7 * k);
       }
       g.restore();
     }
@@ -165,6 +172,35 @@ export class Preview {
     g.restore();
   }
 
+  // smart guides: lines a dragged part has snapped to (state.guides: [{x}|{y}])
+  drawGuides(g) {
+    const gs = this.state.guides;
+    if (!gs || !gs.length) return;
+    const px = 1 / this.scale, snapPx = v => (Math.round(v * this.scale) + 0.5) / this.scale;
+    g.save();
+    g.lineWidth = px;
+    g.strokeStyle = '#ff4fd8';
+    g.beginPath();
+    for (const l of gs) {
+      if (l.x != null) { const x = snapPx(l.x); g.moveTo(x, 0); g.lineTo(x, this.H); }
+      else { const y = snapPx(l.y); g.moveTo(0, y); g.lineTo(this.W, y); }
+    }
+    g.stroke();
+    g.restore();
+  }
+
+  // edges and middles every visible part (but `skip`) and the screen offer to snap to
+  snapTargets(skip) {
+    const xs = [0, this.W / 2, this.W], ys = [0, this.H / 2, this.H];
+    for (const b of this.blocks || []) {
+      if (b.id === skip || !this.shown(b)) continue;
+      const r = this.rects && this.rects[b.id];
+      if (!r) continue;
+      xs.push(r.x, r.x + r.w / 2, r.x + r.w); ys.push(r.y, r.y + r.h / 2, r.y + r.h);
+    }
+    return { xs, ys };
+  }
+
   // parts that only show in some games (MvM canteen): drawn when their preview switch is on or
   // while selected
   shown(b) { return true; }
@@ -179,9 +215,27 @@ export class Preview {
     return null;
   }
   toUnits(ev) {
-    const box = this.canvas.getBoundingClientRect();
-    return [(ev.clientX - box.left) / box.width * this.W, (ev.clientY - box.top) / box.height * this.H];
+    const box = this.canvas.getBoundingClientRect(), z = this.zoom || 1;
+    return [this.panX + (ev.clientX - box.left) / box.width * this.W / z,
+            this.panY + (ev.clientY - box.top) / box.height * this.H / z];
   }
+
+  // ---------------------------------------------------------------- zoom
+  clampPan(W = this.W, H = this.H) {
+    const z = this.zoom || 1;
+    this.panX = Math.max(0, Math.min(W - W / z, this.panX || 0));
+    this.panY = Math.max(0, Math.min(H - H / z, this.panY || 0));
+  }
+  // zoom to z keeping the unit point (ux, uy) where it is on screen
+  zoomTo(z, ux = this.panX + this.W / (2 * (this.zoom || 1)), uy = this.panY + this.H / (2 * (this.zoom || 1))) {
+    const old = this.zoom || 1;
+    z = Math.max(1, Math.min(16, z));
+    const fx = (ux - this.panX) * old / this.W, fy = (uy - this.panY) * old / this.H;
+    this.zoom = z;
+    this.panX = ux - fx * this.W / z; this.panY = uy - fy * this.H / z;
+    this.clampPan();
+  }
+  panBy(dxUnits, dyUnits) { this.panX += dxUnits; this.panY += dyUnits; this.clampPan(); }
 
   // ---------------------------------------------------------------- helpers
   c(x) { return this.W / 2 + x; }                       // "c-143" -> c(-143)

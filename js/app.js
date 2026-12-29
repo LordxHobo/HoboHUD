@@ -1,11 +1,11 @@
-import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=8759af9fd6';
-import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=8759af9fd6';
-import { recolourVtf } from './vtf.js?v=8759af9fd6';
-import { fontFamily, fontMetrics } from './fontname.js?v=8759af9fd6';
-import { Preview } from './preview.js?v=8759af9fd6';
-import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=8759af9fd6';
-import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=8759af9fd6';
-import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=8759af9fd6';
+import { COLOURS, SIZES, SIZE_MIN, SIZE_MAX, FONTS, BACKGROUNDS, texOpacity, defaults, hex2rgb } from './settings.js?v=a3d1bab523';
+import { decodeText, encodeText, recolourText, setNamedColour, fontTalls, scaleFonts, swapFont, backpack4k, lowHealthAndCharge, backgroundAlpha } from './patch.js?v=a3d1bab523';
+import { recolourVtf } from './vtf.js?v=a3d1bab523';
+import { fontFamily, fontMetrics } from './fontname.js?v=a3d1bab523';
+import { Preview } from './preview.js?v=a3d1bab523';
+import { LABELS, hidden as hiddenOptions, choiceOf, optionEdits, insertBases } from './options.js?v=a3d1bab523';
+import { MENU_PARTS, layoutOf, setMenuDefaults, movedText, rewriteCfg } from './menu.js?v=a3d1bab523';
+import { registerParts, BLOCKS, byId, blocksFor, keyOf, H, posOf, toAbs, fromAbs, anchorsFor, fmt, isMoved, isMovedKey, applyPositions } from './layout.js?v=a3d1bab523';
 
 const HUD = 'hud/hoboHUD/';
 const STORE = 'hobohud-customizer-v1';
@@ -42,8 +42,8 @@ function shareable() {
 // grid and snap: a viewing aid kept in this browser only (not part of shared settings)
 const GRID_STORE = 'hobohud-grid';
 const grid = (() => {
-  try { return { on: false, size: 10, snap: false, ...JSON.parse(localStorage.getItem(GRID_STORE) || '{}') }; }
-  catch { return { on: false, size: 10, snap: false }; }
+  try { return { on: false, size: 10, snap: false, parts: false, ...JSON.parse(localStorage.getItem(GRID_STORE) || '{}') }; }
+  catch { return { on: false, size: 10, snap: false, parts: false }; }
 })();
 function saveGrid() { try { localStorage.setItem(GRID_STORE, JSON.stringify(grid)); } catch {} }
 // move a part's start (x, length w) so whichever of its start, middle or end is closest to a grid
@@ -56,7 +56,17 @@ function snapAxis(v, w, origin, size) {
   }
   return Math.round(best);
 }
-const ui = { selected: null, showBlocks: false, view: 'hud', hp: 'normal', menuCtx: 'menu', game: 'normal' };
+// snap a part's start v (length w) to the nearest of `targets` with its start, middle or end, if one
+// is within `reach` units; returns [new start, line it snapped to] or null
+function snapToTargets(v, w, targets, reach) {
+  let best = null, gap = reach;
+  for (const off of [0, w / 2, w]) for (const t of targets) {
+    const d = Math.abs(t - (v + off));
+    if (d <= gap) { gap = d; best = [Math.round(t - off), t]; }
+  }
+  return best;
+}
+const ui = { selected: null, showBlocks: false, guides: [], view: 'hud', hp: 'normal', menuCtx: 'menu', game: 'normal' };
 
 async function fetchBytes(path) {
   const r = await fetch(HUD + path + (manifest && manifest.build ? `?v=${manifest.build}` : ''));
@@ -78,7 +88,7 @@ function redraw() {
                    mode: state.mode || 'normal', positions: state.positions || {},
                    teamStatus: choiceOf(manifest, state.options, 'team_status') !== 'off',
                    chatTall: choiceOf(manifest, state.options, 'chat_font') === 'big' ? 14 : 11,
-                   selected: ui.selected, showBlocks: ui.showBlocks, grid: grid.on ? grid.size : 0,
+                   selected: ui.selected, showBlocks: ui.showBlocks, grid: grid.on ? grid.size : 0, guides: ui.guides,
                    view: ui.view, hp: ui.hp, optOn, menuBg: optOn('menu_bg'), game: ui.game,
                    menuCtx: ui.menuCtx, menuLayout: layoutOf(optOn('menu_bg')), menuBlocks: currentBlocks(),
                    fonts: { head: fonts.head, body: fonts.body }, backgrounds: state.backgrounds || {} });
@@ -342,7 +352,18 @@ function reveal(target) {
   });
 }
 
-function select(id) { ui.selected = id; buildPositions(); redraw(); }
+function select(id) {
+  ui.selected = id;
+  // zoomed in and the part is out of view (picked from the list): bring it into the middle
+  const r = id && preview.rects && preview.rects[id], z = preview.zoom || 1;
+  if (r && z > 1) {
+    const vw = preview.W / z, vh = preview.H / z;
+    if (r.x + r.w < preview.panX || r.x > preview.panX + vw || r.y + r.h < preview.panY || r.y > preview.panY + vh) {
+      preview.panX = r.x + r.w / 2 - vw / 2; preview.panY = r.y + r.h / 2 - vh / 2; preview.clampPan();
+    }
+  }
+  buildPositions(); redraw();
+}
 
 function buildPositions() {
   const box = $('#positions'); box.innerHTML = '';
@@ -417,8 +438,18 @@ function buildPositions() {
 
 function setupDrag() {
   const cv = $('#preview');
-  let drag = null;
+  let drag = null, pan = null, space = false, over = false;
+  // CSS px on the canvas -> TF2 units at the current zoom
+  const unitsPerPx = () => preview.W / (cv.getBoundingClientRect().width * (preview.zoom || 1));
+  const cursor = () => cv.classList.toggle('pan', space && over || !!pan);
   cv.addEventListener('pointerdown', e => {
+    if (e.button === 1 || (e.button === 0 && space)) {          // pan: middle button or Space + drag
+      e.preventDefault();
+      pan = { x: e.clientX, y: e.clientY };
+      cv.setPointerCapture(e.pointerId); cursor();
+      return;
+    }
+    if (e.button !== 0) return;
     const [x, y] = preview.toUnits(e);
     const id = preview.hit(x, y);
     if (!id) { if (ui.selected) select(null); return; }
@@ -430,6 +461,12 @@ function setupDrag() {
     cv.focus();
   });
   cv.addEventListener('pointermove', e => {
+    if (pan) {
+      const k = unitsPerPx();
+      preview.panBy(-(e.clientX - pan.x) * k, -(e.clientY - pan.y) * k);
+      pan = { x: e.clientX, y: e.clientY };
+      redraw(); return;
+    }
     const [x, y] = preview.toUnits(e);
     if (!drag) {
       const id = preview.hit(x, y);
@@ -441,19 +478,68 @@ function setupDrag() {
     if (e.shiftKey) { if (Math.abs(dx) >= Math.abs(dy)) dy = 0; else dx = 0; }
     const b = byId[drag.id];
     let nx = Math.round(drag.ox + dx), ny = Math.round(drag.oy + dy);
-    // snap to grid (Alt places freely); a part that only moves up and down keeps its x
-    if (grid.snap && !e.altKey) {
-      if (b.axes !== 'y' && dx !== 0) nx = snapAxis(drag.ox + dx, b.w, W() / 2, grid.size);
-      if (dy !== 0) ny = snapAxis(drag.oy + dy, b.h, 0, grid.size);
+    const moveX = b.axes !== 'y' && dx !== 0, moveY = dy !== 0;
+    ui.guides = [];
+    // snapping (Alt places freely): other parts' and the screen's edges and middles first, within
+    // about 6 screen pixels; otherwise the grid
+    if (!e.altKey) {
+      let sx = null, sy = null;
+      if (grid.parts) {
+        const t = preview.snapTargets(drag.id), reach = 6 * unitsPerPx();
+        if (moveX) sx = snapToTargets(drag.ox + dx, b.w, t.xs, reach);
+        if (moveY) sy = snapToTargets(drag.oy + dy, b.h, t.ys, reach);
+        if (sx) { nx = sx[0]; ui.guides.push({ x: sx[1] }); }
+        if (sy) { ny = sy[0]; ui.guides.push({ y: sy[1] }); }
+      }
+      if (grid.snap) {
+        if (moveX && !sx) nx = snapAxis(drag.ox + dx, b.w, W() / 2, grid.size);
+        if (moveY && !sy) ny = snapAxis(drag.oy + dy, b.h, 0, grid.size);
+      }
     }
     placeAbs(b, nx, ny);
     redraw();
   });
-  const end = () => { if (drag) { drag = null; cv.classList.remove('moving'); save(); buildPositions(); } };
+  const end = () => {
+    if (pan) { pan = null; cursor(); return; }
+    if (drag) { drag = null; ui.guides = []; cv.classList.remove('moving'); save(); buildPositions(); redraw(); }
+  };
   cv.addEventListener('pointerup', end);
   cv.addEventListener('pointercancel', end);
-  cv.addEventListener('pointerleave', () => { if (!drag && preview.hover) { preview.hover = null; redraw(); } });
+  cv.addEventListener('pointerenter', () => { over = true; cursor(); });
+  cv.addEventListener('pointerleave', () => { over = false; cursor(); if (!drag && preview.hover) { preview.hover = null; redraw(); } });
+  cv.addEventListener('auxclick', e => { if (e.button === 1) e.preventDefault(); });
+
+  // zoom: Ctrl + scroll / trackpad pinch at the cursor; plain scroll pans while zoomed in
+  cv.addEventListener('wheel', e => {
+    const box = cv.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      const [ux, uy] = preview.toUnits(e);
+      const step = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+      preview.zoomTo((preview.zoom || 1) * Math.exp(-step * 0.0025), ux, uy);
+      zoomChanged(); return;
+    }
+    if ((preview.zoom || 1) > 1) {
+      e.preventDefault();
+      const k = unitsPerPx(), m = e.deltaMode === 1 ? 33 : 1;
+      if (e.shiftKey && !e.deltaX) preview.panBy(e.deltaY * m * k, 0);
+      else preview.panBy(e.deltaX * m * k, e.deltaY * m * k);
+      redraw();
+    }
+  }, { passive: false });
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space' && (over || document.activeElement === cv) && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
+      e.preventDefault(); if (!space) { space = true; cursor(); }
+    }
+  });
+  window.addEventListener('keyup', e => { if (e.code === 'Space') { space = false; cursor(); } });
+
   cv.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && ['=', '+', '-', '0'].includes(e.key)) {
+      e.preventDefault();
+      if (e.key === '0') zoomFit(); else zoomStep(e.key === '-' ? -1 : 1);
+      return;
+    }
     if (!ui.selected) return;
     if (e.key === 'Escape') { select(null); return; }
     const step = e.shiftKey ? 10 : 1;
@@ -465,6 +551,24 @@ function setupDrag() {
     changed(); buildPositions();
   });
 }
+
+// zoom steps for the buttons and Ctrl + / -, Photoshop-style
+const ZOOMS = [1, 1.5, 2, 3, 4, 6, 8, 12, 16];
+function zoomChanged() {
+  const z = preview.zoom || 1;
+  $('#zoomLevel').textContent = `${Math.round(z * 100)}%`;
+  $('#zoomOut').disabled = z <= 1; $('#zoomIn').disabled = z >= 16; $('#zoomFit').disabled = z <= 1;
+  redraw();
+}
+function zoomStep(dir) {
+  const z = preview.zoom || 1;
+  const next = dir > 0 ? ZOOMS.find(v => v > z + 1e-6) ?? 16 : [...ZOOMS].reverse().find(v => v < z - 1e-6) ?? 1;
+  // zoom in on the selected part if there is one, else on the middle of the view
+  const r = ui.selected && preview.rects && preview.rects[ui.selected];
+  if (r && dir > 0) preview.zoomTo(next, r.x + r.w / 2, r.y + r.h / 2); else preview.zoomTo(next);
+  zoomChanged();
+}
+function zoomFit() { preview.zoomTo(1); zoomChanged(); }
 
 // ------------------------------------------------------------------ sharing settings
 const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -629,7 +733,7 @@ async function download() {
 
 // ------------------------------------------------------------------ start
 async function start() {
-  manifest = await (await fetch('hud/manifest.json?v=8759af9fd6')).json();
+  manifest = await (await fetch('hud/manifest.json?v=a3d1bab523')).json();
   loadSharedLink();
   setMenuDefaults(manifest);
   registerParts(MENU_PARTS);
@@ -650,6 +754,12 @@ async function start() {
   gridUi();
   $('#grid').addEventListener('change', e => { grid.on = e.target.checked; saveGrid(); gridUi(); redraw(); });
   $('#snap').addEventListener('change', e => { grid.snap = e.target.checked; saveGrid(); gridUi(); });
+  $('#snapParts').checked = grid.parts;
+  $('#snapParts').addEventListener('change', e => { grid.parts = e.target.checked; saveGrid(); });
+  $('#zoomIn').addEventListener('click', () => zoomStep(1));
+  $('#zoomOut').addEventListener('click', () => zoomStep(-1));
+  $('#zoomFit').addEventListener('click', zoomFit);
+  zoomChanged();
   $('#gridSize').addEventListener('change', e => { grid.size = +e.target.value || 10; saveGrid(); redraw(); });
   seg('#gameSeg', 'game', g => { ui.game = g; ui.selected = null; buildPositions(); redraw(); });
   $('#resetPositions').addEventListener('click', () => { state.positions = {}; changed(); buildPositions(); });
